@@ -158,7 +158,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .seg label{justify-content:center;border-radius:11px;background:none}
 .seg input:checked+label{background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
 #sheet.inc .amtin{color:var(--mint)}
-.list .it.ed{cursor:pointer}
+.list .it.ed{cursor:pointer;padding:12px 0}.list .it .grow{flex:1 1 auto}
 .chips.sm label{font-size:14px;min-height:40px;padding:0 13px}
 .cat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-top:14px}
 .cat .bar{grid-column:1/3;margin-top:2px;height:10px}
@@ -187,6 +187,7 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .sheet .in::before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 @keyframes up{from{transform:translateY(40%)}}
 .amtin{font-family:var(--hd);font-size:46px;font-weight:800;text-align:center;border:0;background:var(--card);min-height:92px;letter-spacing:-.03em}
+.resting .toast{bottom:calc(200px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:20;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 8px 6px 16px;display:none;align-items:center;gap:8px;font-size:15px;max-width:92vw;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
 .toast.on{display:flex;animation:rise .3s both}
 .toast button{color:var(--gold);font-weight:700;padding:0 10px}
@@ -203,6 +204,15 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .wcard .mute{color:rgba(255,255,255,.75)}
 .cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:fall 2.4s ease-in forwards}
 [hidden]{display:none!important}
+.restbar{position:fixed;left:12px;right:12px;bottom:calc(92px + max(12px,env(safe-area-inset-bottom)));max-width:520px;margin:0 auto;z-index:6;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1b1f4a,#0d1030);color:#fff;border-radius:20px;padding:10px 12px 10px 18px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.restbar button{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:0 14px;font-weight:600}
+.restbar #rbSkip{background:var(--co)}
+.tsec{font:700 13px Inter,sans-serif;color:var(--co);margin:16px 0 2px}.tsec:first-child{margin-top:0}
+.exn{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 0;min-height:44px}
+.exname{font-weight:600}.exi{font-size:13px;color:var(--a1);font-weight:600}
+.steps2{padding-left:20px;margin:6px 0 0}.steps2 li{margin:6px 0}
+#exBody h4{font:700 16px var(--hd);margin:18px 0 0}
+.tipbox{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:14px;padding:12px 14px;margin-top:14px}
 .area{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;margin:4px 0 6px}
 .area a{display:grid;place-items:center;min-height:40px;border-radius:11px;text-decoration:none;color:var(--mute);font-weight:600}
 .area a.on{background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
@@ -291,6 +301,10 @@ nav.tabs a.on svg{stroke:var(--a1)}
   <div class="chips" id="tsQuick" style="margin-top:10px"><button type="button" class="btn alt" data-q="5">+5</button><button type="button" class="btn alt" data-q="10">+10</button><button type="button" class="btn alt" data-q="20">+20</button><button type="button" class="btn alt" data-q="50">+50</button></div>
   <button class="btn wide" type="submit">Eintragen</button>
  </form></div>
+
+<div class="sheet" id="exSheet" role="dialog" aria-modal="true" aria-label="Übungsanleitung"><div class="in" id="exBody"></div></div>
+
+<div class="restbar" id="restBar" hidden role="timer"><div class="grow"><div id="rbN" class="mute" style="color:rgba(255,255,255,.75)">Pause</div><div id="rbT" class="num" style="font-size:28px">1:00</div></div><button type="button" id="rbAdd">+15 Sek.</button><button type="button" id="rbSkip">Weiter</button></div>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Rückgängig</button></div>
 
@@ -455,7 +469,7 @@ function lvlPill(){const g=game();return`<i style="--p:${(g.inLvl/3).toFixed(0)}
 function hero(){
  if(typeof TV!=='undefined'&&TV.includes(view)){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill();return}
  const c=cfg(),m=month(),g=game();
- $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
+ $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  $('#hLevel').innerHTML=lvlPill();
  if(!c){$('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Willkommen bei Spartopf</div><div class="big num" style="font-size:clamp(34px,10vw,48px)">Dein Geld.<br>Klar im Blick.</div><p class="sub" style="max-width:30em">Lohn, Fixkosten und Töpfe einmal eintragen. Danach jede Ausgabe mit einem Tipp erfassen und zusehen, wie dein Sparbetrag wächst.</p><button class="btn" id="goPlan" style="background:#fff;color:#1a2fd6;margin-top:8px">Monatsplan erstellen</button></div></div>`;return}
  const td=m.today-m.todaySpent,used=m.pots?m.spent/m.pots:0,R=50,C=2*Math.PI*R,free=Math.max(0,m.restPots);
@@ -482,10 +496,10 @@ function vOverview(){
  el.innerHTML=`
  ${reviewCard()}<h2>Budgetmonat <small>${pLabel(curP())}</small></h2>
  <div class="card">
-  <div class="row"><div class="grow"><div class="mute">Ausgegeben bis heute</div><div class="num" style="font-size:28px;margin-top:4px">CHF ${cnt('spent',m.spent)}</div></div>
+  <div class="row"><div class="grow"><div class="mute">${m.inc.some(e=>e.pot)?'Ausgegeben (nach Rückzahlungen)':'Ausgegeben bis heute'}</div><div class="num" style="font-size:28px;margin-top:4px">CHF ${cnt('spent',m.spent)}</div></div>
   <span class="tag" style="margin:0;background:${ahead?'color-mix(in srgb,var(--co) 14%,transparent)':'color-mix(in srgb,var(--mint) 14%,transparent)'};color:${ahead?'var(--co)':'var(--mint)'}">${ahead?'Schneller als geplant':'Im Plan'}</span></div>
   <svg class="chart" id="sc" role="img" aria-label="Kumulierte Ausgaben im Monat gegen das Budget"></svg>
-  <div class="kpis"><div><div class="mute">Ø pro Tag</div><div class="num">${chf(m.day?m.spent/m.day:0)}</div></div><div><div class="mute">Tagesbudget</div><div class="num">${chf(m.pots/m.days)}</div></div><div><div class="mute">Übrig</div><div class="num" style="${m.restPots<0?'color:var(--red)':''}">${chf(m.restPots)}</div></div></div>
+  <div class="kpis"><div><div class="mute">Ø Tag</div><div class="num">${chf(m.day?m.spent/m.day:0)}</div></div><div><div class="mute">Budget/Tag</div><div class="num">${chf(m.pots/m.days)}</div></div><div><div class="mute">Übrig</div><div class="num" style="${m.restPots<0?'color:var(--red)':''}">${chf(m.restPots)}</div></div></div>
  </div>
  <div class="card prog">
   <div class="mute" style="position:relative;z-index:1">Wenn du so weiterlebst, sparst du diesen Monat</div>
@@ -552,10 +566,10 @@ function vExpenses(){
  <div class="mon"><button class="icon" id="mPrev" aria-label="Vorheriger Monat">${svg('<path d="M15 6l-6 6 6 6"/>')}</button><div class="num" style="text-align:center">${pLabel(expMonth)}</div><button class="icon" id="mNext" aria-label="Nächster Monat" ${expMonth>=curP()?'disabled style="opacity:.3"':''}>${svg('<path d="M9 6l6 6-6 6"/>')}</button></div>
  <div class="card"><div class="row"><div class="grow"><div class="mute">Ausgegeben</div><div class="num" style="font-size:32px;margin-top:4px">${chf2(m.gross)}</div>${m.inc.length?`<div class="mute" style="color:var(--mint)">+ ${chf2(sum(m.inc,e=>e.a))} Einnahmen</div>`:''}</div><div style="text-align:right"><div class="mute">Budget</div><div class="num" style="font-size:20px;margin-top:4px">${chf(m.pots)}</div></div></div>
  ${(c?.pots||[]).map((p,i)=>{const s=m.per[p.id]||0,a=num(p.a);return`<div style="margin-top:16px;--c:${COL[i%COL.length]}"><div class="row"><span class="dot"></span><span class="grow">${esc(p.n)}</span><span class="amt" style="${s>a?'color:var(--red)':''}">${chf(s)} <span class="mute">/ ${chf(a)}</span></span></div><div class="bar"><i style="width:${Math.min(100,a?s/a*100:0)}%"></i></div></div>`}).join('')}</div>
- ${catCard(m,month(addM(expMonth,-1)))}${expMonth===curP()?aboCard():''}
+ ${catCard(m,month(addM(expMonth,-1)))}${expMonth===curP()?aboCard():''}${days.length?'<h2>Alle Einträge <small>Antippen zum Bearbeiten</small></h2>':''}
  ${days.length?days.map(d=>`<div class="day">${pd(d).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</div><div class="list">${by[d].sort((a,b)=>(b.t||0)-(a.t||0)).map(e=>{const p=potOf(c,e.pot),i=c?c.pots.indexOf(p):-1;
-  if(e.k==='in'){const k=icatOf(e.c);return`<div class="it ed" data-edexp="${esc(e.id)}"><span class="av" style="--c:${k?k[2]:'#12b76a'}">+</span><div class="grow"><div style="font-weight:500">${esc(e.n||k?.[1]||'Einnahme')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?'zurück in '+p.n:'zum Sparen'].filter(Boolean).join(' · '))}</div></div><span class="amt" style="color:var(--mint)">+ ${chf2(e.a)}</span><button class="del" data-del="${esc(e.id)}" aria-label="Einnahme löschen">${svg('<path d="M6 6l12 12M18 6L6 18"/>','si')}</button></div>`}
-  return`<div class="it ed" data-edexp="${esc(e.id)}" style="--c:${COL[(i<0?7:i)%COL.length]}">${(()=>{const k=catOf(e.c);return`<span class="av" style="--c:${k?k[3]:COL[(i<0?7:i)%COL.length]}">${esc((k?k[1]:p?.n||'?').slice(0,1))}</span><div class="grow"><div style="font-weight:500">${esc(e.n||(k?k[1]:p?.n)||'Ausgabe')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?.n||'Ohne Topf'].filter(Boolean).join(' · '))}</div></div>`})()}<span class="amt">− ${chf2(e.a)}</span><button class="del" data-del="${esc(e.id)}" aria-label="Ausgabe löschen">${svg('<path d="M6 6l12 12M18 6L6 18"/>','si')}</button></div>`}).join('')}</div>`).join('')
+  if(e.k==='in'){const k=icatOf(e.c);return`<div class="it ed" data-edexp="${esc(e.id)}"><span class="av" style="--c:${k?k[2]:'#12b76a'}">+</span><div class="grow"><div style="font-weight:500">${esc(e.n||k?.[1]||'Einnahme')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?'zurück in '+p.n:'zum Sparen'].filter(Boolean).join(' · '))}</div></div><span class="amt" style="color:var(--mint)">+ ${chf2(e.a)}</span></div>`}
+  return`<div class="it ed" data-edexp="${esc(e.id)}" style="--c:${COL[(i<0?7:i)%COL.length]}">${(()=>{const k=catOf(e.c);return`<span class="av" style="--c:${k?k[3]:COL[(i<0?7:i)%COL.length]}">${esc((k?k[1]:p?.n||'?').slice(0,1))}</span><div class="grow"><div style="font-weight:500">${esc(e.n||(k?k[1]:p?.n)||'Ausgabe')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?.n||'Ohne Topf'].filter(Boolean).join(' · '))}</div></div>`})()}<span class="amt">− ${chf2(e.a)}</span></div>`}).join('')}</div>`).join('')
  :`<div class="card empty"><h3>Noch nichts erfasst in diesem Monat</h3><p class="mute">Tippe auf den orangen Plus-Knopf, um die erste zu erfassen.</p></div>`}`
 }
 
@@ -570,7 +584,7 @@ function catCard(m,prev){
   <div class="num" style="font-size:26px;margin-top:4px;color:${cl(top[0])}">${esc(nm(top[0]))}</div>
   <div class="mute">${chf2(top[1])} · ${Math.round(top[1]/tot*100)}% deiner Ausgaben</div>
   ${rows.map(([k,v])=>{const pv=b[k]||0,d=v-pv;return`<div class="cat" style="--c:${cl(k)}"><div><span style="font-weight:500">${esc(nm(k))}</span> <span class="mute">${Math.round(v/tot*100)}%</span></div><div style="text-align:right"><span class="amt">${chf(v)}</span>${prev.ex.length?`<div class="mute" style="font-size:13px;color:${d>0?'var(--red)':'var(--mint)'}">${d>0?'▲ +':d<0?'▼ −':'± '}${chf(Math.abs(d))} zum Vormonat</div>`:''}</div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`}).join('')}
- </div><h2>Alle Ausgaben</h2>`
+ </div>`
 }
 function addSaved(a){const w=wealth();put({...w,id:'wealth',saved:Math.round((w.saved+a)*100)/100,hist:{...(w.hist||{}),[mk()]:w.saved+a+w.inv}})}
 function deposit(id,a,src,quiet){
@@ -705,6 +719,7 @@ function book(){
 }
 function render(anim){
  if(ready&&cfg()&&wealth().booked!==mk()){setTimeout(book,0)}
+ $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  const tr=TV.includes(view);$('#navT').hidden=!tr;$('#navG').hidden=tr;$('#arG').classList.toggle('on',!tr);$('#arT').classList.toggle('on',tr);
  if(tr){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill()}else hero();
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
@@ -715,7 +730,7 @@ function render(anim){
   ({uebersicht:vOverview,ausgaben:vExpenses,ziele:vGoals,vermoegen:vWealth,plan:vPlan,training:vTraining,tplan:vTplan,tstats:vTstats})[view]()}
  counts()
 }
-function route(){const h=location.hash.slice(1);view=['uebersicht','ausgaben','ziele','vermoegen','plan',...TV].includes(h)?h:'uebersicht';if(view!=='tplan')tEdit=false;if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
+function route(){if(typeof restStop==='function'&&!['training'].includes(location.hash.slice(1)))restStop();const h=location.hash.slice(1);view=['uebersicht','ausgaben','ziele','vermoegen','plan',...TV].includes(h)?h:'uebersicht';if(view!=='tplan')tEdit=false;if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 
@@ -761,7 +776,7 @@ function syncPot(){
  if(p){const r=document.getElementById('ap-'+p.id);if(r)r.checked=true}
 }
 $('#aCats').addEventListener('change',syncPot);
-function closeSheet(){sheetOn=false;editRec=null;$('#sheet').classList.remove('on');$('#gSheet').classList.remove('on');$('#tSheet').classList.remove('on');editGoal=null;render()}
+function closeSheet(){sheetOn=false;editRec=null;$('#sheet').classList.remove('on');$('#gSheet').classList.remove('on');$('#tSheet').classList.remove('on');$('#exSheet').classList.remove('on');editGoal=null;render()}
 function openGoal(g){editGoal=g||null;goalForm();sheetOn=true;$('#gSheet').classList.add('on');$('#gForm').scrollTop=0}
 $('#gSheet').addEventListener('click',e=>{if(e.target.id==='gSheet')closeSheet()});
 $('#gForm').addEventListener('change',gCalc);$('#gForm').addEventListener('input',gCalc);
@@ -787,6 +802,7 @@ $('#aDelete').addEventListener('click',()=>{const r=editRec;if(!r)return;editRec
 document.addEventListener('click',e=>{
  const er=e.target.closest('[data-edexp]');if(er&&!e.target.closest('[data-del]')){const r=S[er.dataset.edexp];if(r)openSheet(null,r);return}
  const t=e.target.closest('button,a');if(!t)return;
+ if(t.id==='toPlan'&&TV.includes(view)){if(tcfg()){tEdit=true;if(view==='tplan')vTplan();else location.hash='tplan'}return}
  if(t.id==='toPlan'||t.id==='goPlan'){location.hash='plan';return}
  if(t.dataset.add){openSheet(t.dataset.add);return}
  if(t.dataset.del){const old=del(t.dataset.del);if(old)toast('Ausgabe gelöscht',()=>put(old));return}
@@ -849,27 +865,95 @@ const addDays=(ds,n)=>{const d=pd(ds);d.setDate(d.getDate()+n);return dk(d)};
 const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const TTYPE={0:'rest',1:'legs',2:'push',3:'ball',4:'pull',5:'ball',6:'full'};
-const TNAME={rest:'Erholung & Mobility',legs:'Beine & Core',push:'Push: Brust, Schultern, Trizeps',pull:'Pull: Rücken, Bizeps, Core',full:'Ganzkörper',ball:'Fussball',special:'Spezialtraining'};
+const TNAME={rest:'Erholung',legs:'Beine & Core',push:'Push-Tag',pull:'Pull-Tag',full:'Ganzkörper-Zirkel',ball:'Fussball',special:'Spezialtraining'};
+const TSUB={rest:'Mobility und lockere Bewegung',legs:'Kraft, Explosivität, Verletzungsschutz',push:'Brust, Schultern, Trizeps',pull:'Rücken, Bizeps, Bauch',full:'Kraft und Kondition',ball:'Aktivieren, spielen, dehnen',special:'Aktivieren, trainieren, dehnen'};
 function lastTest(){const t=tests();return t[t.length-1]||{d:tcfg()?.start||dk(),push:10,pull:0}}
 const tweek=ds=>Math.max(0,Math.floor(dayDiff(lastTest().d,ds)/7));
+/* Übungsbibliothek: n Name, m Muskeln, h Ausführung, t Tipp, e leichter, x schwerer, k Zähler */
+const EX={
+ hampel:{n:'Hampelmann',m:'Ganzkörper, Kreislauf',h:['Aufrecht stehen, Arme seitlich.','Springend Beine grätschen und Arme über den Kopf führen.','Zurückspringen, locker und rhythmisch.'],t:'Leicht auf den Fussballen landen.',e:'Ohne Sprung seitlich tippen',x:'Seilspringen'},
+ armkreis:{n:'Armkreisen',m:'Schultern',h:['Arme seitlich ausstrecken.','Kleine Kreise vorwärts, dann rückwärts, immer grösser werden.'],t:'Schultern unten lassen, nicht hochziehen.'},
+ beinschw:{n:'Beinschwingen vor/zurück und seitlich',m:'Hüfte, Leiste, Oberschenkelrückseite',h:['An einer Wand abstützen.','Ein Bein locker vor und zurück schwingen, dann seitlich.','Seite wechseln.'],t:'Bewegungsradius langsam steigern.'},
+ katzekuh:{n:'Katze-Kuh',m:'Wirbelsäule, Rücken',h:['Vierfüsslerstand, Hände unter den Schultern.','Ausatmen: Rücken rund machen, Kinn zur Brust.','Einatmen: Rücken senken, Blick nach vorne.'],t:'Langsam und mit der Atmung bewegen.'},
+ worldsg:{n:'World\'s Greatest Stretch',m:'Hüfte, Brustwirbelsäule, Leiste',h:['Grosser Ausfallschritt nach vorne.','Gleichseitige Hand neben den vorderen Fuss, Ellbogen Richtung Boden.','Arm zur Decke aufdrehen, Blick folgt der Hand.'],t:'Hinteres Knie gestreckt halten.'},
+ push:{k:'push',n:'Liegestütze',m:'Brust, Trizeps, vordere Schulter, Core',h:['Hände etwas breiter als schulterbreit, Körper bildet eine Linie.','Ellbogen ca. 45° zum Körper, Brust bis knapp über den Boden senken.','Kraftvoll hochdrücken, Arme fast gestreckt.'],t:'Po und Bauch fest, kein Hohlkreuz. 2 Sek. runter, 1 Sek. hoch.',e:'Hände erhöht (Bett, Tisch)',x:'Füsse erhöht oder langsamer (3 Sek. runter)'},
+ pushwide:{k:'push',n:'Breite Liegestütze',m:'Brust, vordere Schulter',h:['Hände deutlich breiter als schulterbreit.','Kontrolliert senken, bis die Brust fast den Boden berührt.','Hochdrücken, Körper bleibt gerade.'],t:'Fokus auf die Dehnung in der Brust.',e:'Auf den Knien',x:'Mit Pause unten (2 Sek.)'},
+ diamond:{k:'push',n:'Diamond-Liegestütze',m:'Trizeps, innere Brust',h:['Hände unter der Brust, Daumen und Zeigefinger bilden ein Dreieck.','Ellbogen nah am Körper nach hinten beugen.','Hochdrücken.'],t:'Die schwerste Variante: lieber weniger, aber sauber.',e:'Enge Liegestütze, Hände schulterbreit',x:'Füsse erhöht'},
+ decline:{k:'push',n:'Decline-Liegestütze (Füsse erhöht)',m:'obere Brust, Schultern',h:['Füsse auf Stuhl oder Bett, Hände am Boden.','Körper gerade, Brust Richtung Boden senken.','Hochdrücken.'],t:'Je höher die Füsse, desto mehr Schulter.',e:'Füsse auf niedriger Stufe',x:'Füsse höher'},
+ pike:{n:'Pike Push-ups',m:'Schultern, Trizeps',h:['Hüfte hoch, Körper bildet ein umgedrehtes V.','Kopf zwischen den Händen Richtung Boden senken.','Zurück nach oben drücken.'],t:'Vorstufe zum Handstand-Liegestütz.',e:'Hände weiter vorne',x:'Füsse erhöht auf einem Stuhl'},
+ dips:{n:'Dips am Stuhl',m:'Trizeps, untere Brust',h:['Hände hinter dir auf der Stuhlkante, Finger nach vorne.','Ellbogen nach hinten beugen bis ca. 90°.','Hochdrücken, Schultern weg von den Ohren.'],t:'Stuhl gegen die Wand stellen, damit er nicht rutscht.',e:'Beine angewinkelt',x:'Beine gestreckt oder erhöht'},
+ shtap:{n:'Plank mit Schulter-Tippen',m:'Core, Schultern',h:['Hohe Plank-Position, Füsse etwas breiter.','Abwechselnd mit einer Hand die gegenüberliegende Schulter tippen.','Hüfte bleibt ruhig.'],t:'Nicht mit der Hüfte schaukeln.',e:'Füsse breiter',x:'Füsse zusammen'},
+ pullup:{k:'pull',n:'Pull-ups (Obergriff)',m:'Latissimus, oberer Rücken, Bizeps',h:['Stange etwas breiter als schulterbreit greifen, Handflächen nach vorne.','Schulterblätter nach unten ziehen, dann hochziehen, bis das Kinn über der Stange ist.','Kontrolliert ganz nach unten ablassen.'],t:'Kein Schwung. Unten jedes Mal ganz strecken.',e:'Negative Pull-ups',x:'Langsam 3 Sek. runter oder mit Rucksack'},
+ chinup:{k:'pull',n:'Chin-ups (Untergriff)',m:'Bizeps, Latissimus',h:['Schulterbreit greifen, Handflächen zu dir.','Hochziehen, bis das Kinn über der Stange ist.','Langsam ablassen.'],t:'Meist leichter als Pull-ups, gut zum Volumen sammeln.',e:'Negative Chin-ups',x:'Pause oben (2 Sek.)'},
+ negpull:{k:'pull',n:'Negative Pull-ups',m:'Latissimus, Bizeps',h:['Mit Stuhl oder Sprung in die obere Position.','5 Sekunden lang kontrolliert nach unten ablassen.','Wieder hochsteigen und wiederholen.'],t:'Der schnellste Weg zu mehr Pull-ups.',e:'3 Sekunden ablassen',x:'8 Sekunden ablassen'},
+ scap:{n:'Skapula-Pull-ups',m:'unterer Trapez, Schulterblätter',h:['Mit gestreckten Armen an der Stange hängen.','Nur die Schulterblätter nach unten und hinten ziehen, Arme bleiben gestreckt.','Langsam zurück.'],t:'Baut die Basis für saubere Pull-ups.'},
+ hang:{n:'Hängen an der Stange',m:'Griffkraft, Schultern',h:['Schulterbreit greifen und ruhig hängen.','Schultern leicht aktiv, nicht ganz einsinken.'],t:'Gut für Griffkraft und Schultergesundheit.'},
+ inrow:{n:'Australian Rows (unter dem Tisch)',m:'oberer Rücken, Bizeps',h:['Unter einen stabilen Tisch legen, Kante greifen.','Körper gerade, Brust zur Tischkante ziehen.','Langsam ablassen.'],t:'Ellbogen nah am Körper, Schulterblätter zusammen.',e:'Knie angewinkelt',x:'Füsse erhöht'},
+ kneeraise:{n:'Hängendes Knieheben',m:'unterer Bauch, Hüftbeuger',h:['An der Stange hängen.','Knie kontrolliert zur Brust ziehen.','Langsam senken, ohne zu schwingen.'],t:'Becken am Ende leicht einrollen.',e:'Liegend Knie zur Brust',x:'Gestreckte Beine'},
+ legraise:{n:'Hängendes Beinheben',m:'Bauch, Hüftbeuger',h:['An der Stange hängen.','Gestreckte Beine bis auf Hüfthöhe heben.','Langsam senken.'],t:'Schwung vermeiden, unten kurz stoppen.',e:'Hängendes Knieheben',x:'Bis zur Stange (Toes to Bar)'},
+ superman:{n:'Superman',m:'unterer Rücken, Gesäss',h:['Bauchlage, Arme nach vorne gestreckt.','Arme und Beine gleichzeitig leicht anheben.','2 Sek. halten, ablegen.'],t:'Blick zum Boden, Nacken lang.'},
+ birddog:{n:'Bird Dog',m:'Core, unterer Rücken',h:['Vierfüsslerstand.','Rechten Arm und linkes Bein strecken.','Kurz halten, wechseln.'],t:'Becken bleibt waagrecht, wie ein Glas Wasser auf dem Rücken.'},
+ squat:{k:'squat',n:'Kniebeugen',m:'Oberschenkel, Gesäss',h:['Füsse schulterbreit, Zehen leicht nach aussen.','Hüfte nach hinten und unten, bis die Oberschenkel parallel sind.','Über die Fersen hochdrücken.'],t:'Knie zeigen in Richtung Zehen, Brust bleibt oben.',e:'Auf einen Stuhl absitzen',x:'Pause unten oder Sprung'},
+ jumpsq:{k:'squat',n:'Sprung-Kniebeugen',m:'Beine, Explosivkraft',h:['Kniebeuge bis knapp über parallel.','Explosiv nach oben springen.','Weich landen und direkt in die nächste Beuge.'],t:'Macht dich schneller auf dem Platz. Leise landen.',e:'Normale Kniebeugen, schnell hoch',x:'Mit Knie zur Brust'},
+ bulgar:{n:'Bulgarian Split Squats',m:'Oberschenkel, Gesäss, Balance',h:['Hinterer Fuss auf Stuhl oder Sofa.','Vorderes Knie beugen, bis das hintere fast den Boden berührt.','Hochdrücken. Reps pro Bein.'],t:'Oberkörper leicht nach vorne für mehr Gesäss.',e:'Normale Ausfallschritte',x:'Rucksack mit Büchern'},
+ revlunge:{n:'Ausfallschritte rückwärts',m:'Beine, Gesäss',h:['Grosser Schritt nach hinten.','Beide Knie ca. 90° beugen.','Zurück in den Stand, abwechselnd.'],t:'Schonender für die Knie als vorwärts.'},
+ glute:{n:'Einbeinige Glute Bridge',m:'Gesäss, Oberschenkelrückseite',h:['Rückenlage, ein Fuss aufgestellt, anderes Bein gestreckt.','Hüfte hochdrücken, oben 1 Sek. anspannen.','Senken. Reps pro Bein.'],t:'Druck über die Ferse.',e:'Beidbeinig',x:'Fuss auf dem Sofa'},
+ nordic:{n:'Nordic Curls',m:'Oberschenkelrückseite',h:['Kniend, Füsse unter dem Sofa einhaken oder halten lassen.','Körper gerade, so langsam wie möglich nach vorne fallen lassen.','Mit den Händen abfangen und zurückdrücken.'],t:'Teil des FIFA-11+-Programms: schützt vor Zerrungen der Oberschenkelrückseite.',e:'Nur halber Weg',x:'Ohne Hände zurück'},
+ copen:{n:'Copenhagen Plank',m:'Adduktoren (Leiste), Core',h:['Seitstütz, oberes Bein auf einem Stuhl oder Sofa.','Unteres Bein hängt frei oder hebt mit an.','Halten. Zeit pro Seite.'],t:'Stärkt die Leiste, beugt Leistenproblemen im Fussball vor.',e:'Knie auf dem Stuhl statt Fuss',x:'Unteres Bein anheben'},
+ calf:{n:'Einbeiniges Wadenheben',m:'Waden, Sprunggelenk',h:['Auf einer Treppenstufe stehen, ein Bein.','Ganz hoch auf die Zehenspitzen.','Langsam tief absenken. Reps pro Bein.'],t:'Stabile Sprunggelenke sind im Fussball Gold wert.'},
+ deadbug:{n:'Dead Bug',m:'tiefe Bauchmuskeln',h:['Rückenlage, Arme zur Decke, Knie 90°.','Gegengleich Arm und Bein strecken, unterer Rücken bleibt am Boden.','Zurück, Seite wechseln.'],t:'Langsam ausatmen beim Strecken.'},
+ sideplank:{n:'Seitstütz',m:'seitlicher Bauch, Hüfte',h:['Auf den Unterarm stützen, Körper gerade.','Hüfte hoch halten. Zeit pro Seite.'],t:'Nicht nach vorne kippen.',e:'Knie am Boden',x:'Oberes Bein anheben'},
+ plank:{n:'Unterarmstütz',m:'Core',h:['Unterarme unter den Schultern.','Körper bildet eine Linie, Bauch und Po fest.'],t:'Lieber kürzer und perfekt.',e:'Auf den Knien',x:'Ein Bein anheben'},
+ hollow:{n:'Hollow Hold',m:'Bauch, Core',h:['Rückenlage, unterer Rücken am Boden.','Arme und Beine gestreckt leicht anheben.','Halten.'],t:'Basis für alle Turnübungen.',e:'Knie angewinkelt',x:'Arme über dem Kopf'},
+ burpee:{n:'Burpees',m:'Ganzkörper, Kondition',h:['Aus dem Stand in die Hocke, Hände auf den Boden.','Beine nach hinten springen, Liegestütz.','Beine nach vorne, hochspringen.'],t:'Gleichmässiges Tempo halten.',e:'Ohne Liegestütz und Sprung',x:'Mit Hocksprung'},
+ climber:{n:'Mountain Climbers',m:'Core, Kondition',h:['Hohe Plank-Position.','Knie abwechselnd schnell zur Brust ziehen.'],t:'Hüfte unten halten.'},
+ skater:{n:'Skater-Sprünge',m:'Beine, Seitwärts-Explosivität',h:['Seitlich von einem Bein aufs andere springen.','Weich landen, kurz stabilisieren.'],t:'Ideal für Richtungswechsel im Fussball.'},
+ s9090:{n:'90/90 Hüftdehnung',m:'Hüfte innen und aussen',h:['Sitzend, beide Beine 90° gebeugt, eines vorne, eines seitlich.','Oberkörper aufrecht über das vordere Bein lehnen.','Zeit pro Seite.'],t:'Ruhig atmen.'},
+ schest:{n:'Brustdehnung am Türrahmen',m:'Brust, vordere Schulter',h:['Unterarm an den Türrahmen, Ellbogen auf Schulterhöhe.','Oberkörper leicht nach vorne drehen.'],t:'Wichtig nach Push-Training.'},
+ sham:{n:'Dehnung Oberschenkelrückseite',m:'Oberschenkelrückseite',h:['Ein Bein gestreckt auf eine Erhöhung.','Mit geradem Rücken nach vorne lehnen.'],t:'Nicht wippen.'},
+ squad:{n:'Dehnung Oberschenkel vorne',m:'Quadrizeps, Hüftbeuger',h:['Stehend, Fuss zum Gesäss ziehen.','Knie zeigen nach unten, Hüfte nach vorne.'],t:'Zeit pro Seite.'},
+ slat:{n:'Latdehnung an der Stange',m:'Latissimus, Schultern',h:['Locker an der Stange hängen oder mit Händen am Türrahmen nach hinten lehnen.','Brustkorb sinken lassen.'],t:'Nach Pull-Training.'},
+ walk:{n:'Spaziergang',m:'Erholung, Kreislauf',h:['Locker gehen, an der frischen Luft.'],t:'Aktive Erholung hilft den Beinen nach dem Fussball.'},
+ ball:{n:'Fussball-Training',m:'Ganzkörper',h:['Dein Team-Training.'],t:'Viel trinken und nach dem Training etwas mit Eiweiss essen.'},
+ special:{n:'Spezialtraining',m:'Ganzkörper',h:['Dein Zusatztraining.'],t:'Heute kein Kraft-Hauptteil, gib dort alles.'}
+};
+const exName=id=>EX[id]?.n||id;
 function workout(ds){
  const c=tcfg();if(!c)return null;
  const L=tlog(ds),ty=L.special?'special':TTYPE[pd(ds).getDay()];
- const t=lastTest(),w=Math.min(tweek(ds),6),pct=.5+.05*w,mp=Math.max(4,num(t.push)),pl=num(t.pull),bar=c.bar!==false;
- const P=f=>Math.max(3,Math.round(mp*f));
- const pullEx=bar?(pl>=3?[{k:'pull',n:'Pull-ups',s:5,r:Math.max(1,Math.round(pl*pct))}]:[{k:'pull',n:'Negative Pull-ups (5 Sek. runter)',s:4,r:3+Math.floor(w/2)},{n:'Hängen an der Stange',s:3,r:20+5*w,u:'s'}])
-  :[{n:'Tisch-Rudern (unter dem Tisch)',s:4,r:8+w},{n:'Handtuch-Rudern an der Tür',s:3,r:10+w}];
+ const t=lastTest(),wk=tweek(ds),w=Math.min(wk,6),B=wk%2===1,pct=.5+.05*w,mp=Math.max(4,num(t.push)),pl=num(t.pull);
+ const P=f=>Math.max(3,Math.round(mp*f)),U=f=>Math.max(1,Math.round(pl*f));
+ const I=(id,s,r,u,rest)=>({id,s,r,u,rest});
+ const warm=[I('hampel',1,45,'s'),I('armkreis',1,30,'s'),I('beinschw',1,10),I('worldsg',1,5)];
+ const strong=pl>=4;
+ const pullMain=strong?[I(B?'pullup':'chinup',5,U(pct),0,120),I(B?'chinup':'pullup',3,U(pct-.15),0,90)]
+  :[I('negpull',4,3+Math.floor(w/2),0,90),I('scap',3,8+w,0,60),I('chinup',3,Math.max(1,pl),0,90)];
  const X={
-  push:[{k:'push',n:'Liegestütze',s:5,r:P(pct)},{n:'Pike Push-ups',s:3,r:P(.3)},{n:'Dips am Stuhl',s:3,r:8+w},{n:'Unterarmstütz',s:3,r:30+5*w,u:'s'}],
-  pull:[...pullEx,{n:'Superman',s:3,r:12+w},{n:'Seitstütz pro Seite',s:3,r:20+5*w,u:'s'},{n:'Hollow Hold',s:3,r:20+5*w,u:'s'}],
-  legs:[{k:'squat',n:'Kniebeugen',s:4,r:15+2*w},{n:'Ausfallschritte pro Bein',s:3,r:10+w},{n:'Wadenheben',s:3,r:20+2*w},{n:'Wandsitzen',s:3,r:30+5*w,u:'s'},{n:'Beinheben liegend',s:3,r:10+w}],
-  full:[{k:'push',n:'Liegestütze',s:4,r:P(pct-.05)},...(bar&&pl>=3?[{k:'pull',n:'Pull-ups',s:4,r:Math.max(1,Math.round(pl*(pct-.05)))}]:pullEx.slice(0,1)),{n:'Burpees',s:3,r:8+w},{n:'Mountain Climbers',s:3,r:30,u:'s'},{n:'Unterarmstütz',s:2,r:40+5*w,u:'s'}],
-  ball:[{n:'Fussball-Training',s:1,r:0,u:'x'},{n:'Dehnen danach',s:1,r:5,u:'min'}],
-  special:[{n:'Spezialtraining',s:1,r:0,u:'x'},{n:'Dehnen danach',s:1,r:5,u:'min'}],
-  rest:[{n:'Mobility: Hüfte, Schultern, Rücken',s:1,r:10,u:'min'},{n:'Spaziergang',s:1,r:20,u:'min'}]};
- return{ty,name:TNAME[ty],items:X[ty],w:tweek(ds)}
+  push:{main:B?[I('decline',4,P(pct-.1),0,90),I('pushwide',3,P(pct-.1),0,75),I('pike',3,P(.3),0,75),I('dips',3,10+w,0,60)]
+              :[I('push',5,P(pct),0,90),I('diamond',3,P(.35),0,75),I('pike',3,P(.3),0,75),I('dips',3,8+w,0,60)],
+        fin:[I(B?'hollow':'shtap',3,B?25+5*w:20+2*w,B?'s':0,45)],cool:[I('schest',1,30,'s'),I('katzekuh',1,8)]},
+  pull:{main:[...pullMain,I('inrow',3,10+w,0,60)],fin:[I(B?'legraise':'kneeraise',3,8+w,0,60),I(B?'birddog':'superman',3,10+w,0,45)],cool:[I('slat',1,30,'s'),I('katzekuh',1,8)]},
+  legs:{main:B?[I('jumpsq',4,10+w,0,90),I('revlunge',3,10+w,0,75),I('nordic',3,4+Math.floor(w/2),0,90),I('copen',3,15+3*w,'s',45)]
+              :[I('squat',4,15+2*w,0,75),I('bulgar',3,8+w,0,75),I('glute',3,10+w,0,60),I('calf',3,12+w,0,45)],
+        fin:[I(B?'sideplank':'deadbug',3,B?25+5*w:10+w,B?'s':0,45)],cool:[I('squad',1,30,'s'),I('sham',1,30,'s'),I('s9090',1,45,'s')]},
+  full:{main:[I('burpee',3,8+w,0,60),I(strong?'pullup':'negpull',3,strong?U(pct-.1):3+Math.floor(w/2),0,60),I('push',3,P(pct-.1),0,60),I('jumpsq',3,10+w,0,60),I('skater',3,20+2*w,0,45),I('climber',3,30,'s',45)],
+        fin:[I('plank',2,40+5*w,'s',45)],cool:[I('schest',1,30,'s'),I('sham',1,30,'s')],circ:true},
+  ball:{warm:[I('hampel',1,45,'s'),I('beinschw',1,10),I('glute',1,10)],main:[I('ball',1,0,'x')],cool:[I('sham',1,30,'s'),I('squad',1,30,'s')]},
+  special:{warm:[I('hampel',1,45,'s'),I('beinschw',1,10)],main:[I('special',1,0,'x')],cool:[I('sham',1,30,'s'),I('s9090',1,45,'s')]},
+  rest:{warm:[],main:[I('s9090',1,60,'s'),I('worldsg',1,6),I('katzekuh',1,10),I('schest',1,45,'s'),I('sham',1,45,'s'),I('walk',1,20,'min')],cool:[]}};
+ const D=X[ty],sec=[['Aufwärmen',D.warm??warm],[D.circ?'Zirkel: 3 Runden':'Hauptteil',D.main],['Finisher',D.fin||[]],['Cool-down',D.cool||[]]].filter(s=>s[1].length);
+ const items=[];sec.forEach(([n,a])=>a.forEach(x=>items.push({...x,sec:n,k:EX[x.id]?.k})));
+ const min=Math.round(sum(items,x=>x.u==='x'?0:x.s*((x.u==='s'?x.r:x.u==='min'?x.r*60:x.r*3)+(x.s>1?(x.rest||45):10)))/60);
+ return{ty,name:TNAME[ty],sub:TSUB[ty],items,w:wk,B,min}
 }
-const repTxt=x=>x.u==='x'?'erledigt?':x.s>1?`${x.s} × ${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':''}`:`${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':''}`;
+const repTxt=x=>x.u==='x'?'abhaken, wenn erledigt':(x.s>1?`${x.s} × `:'')+`${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':/^\d+$/.test(x.r)?' Wdh.':''}`+(x.rest&&x.s>1?` · ${x.rest} Sek. Pause`:'');
+function exInfo(id){const e=EX[id];if(!e)return;
+ $('#exBody').innerHTML=`<div class="row"><h3 class="grow">${esc(e.n)}</h3><button type="button" class="ghost" id="exClose">Schliessen</button></div>
+ <div class="tag nt" style="background:var(--card2);margin-top:8px">${esc(e.m)}</div>
+ <h4>So geht es</h4><ol class="steps2">${e.h.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+ ${e.t?`<div class="tipbox"><b>Tipp:</b> ${esc(e.t)}</div>`:''}
+ ${e.e||e.x?`<div class="split" style="margin-top:14px">${e.e?`<div style="background:var(--card2);border:0"><div class="mute">Zu schwer?</div><div style="font-weight:600">${esc(e.e)}</div></div>`:''}${e.x?`<div style="background:var(--card2);border:0"><div class="mute">Zu leicht?</div><div style="font-weight:600">${esc(e.x)}</div></div>`:''}</div>`:''}`;
+ $('#exSheet').classList.add('on');sheetOn=true}
 function penalty(ds){const c=tcfg(),y=tlog(addDays(ds,-1));if(!c||!(y.screen>0))return 0;return Math.ceil(Math.max(0,y.screen-num(c.limit))/10)*num(c.rate||5)}
 function chalBase(ds){const c=tcfg();if(!c)return 0;return c.chal==='fix'?num(c.chalN):num(c.chalN)+Math.max(0,dayDiff(c.chalStart||c.start,ds))}
 const chalTarget=ds=>chalBase(ds)+penalty(ds);
@@ -888,12 +972,13 @@ function vTraining(){
  const d=dk(),W=workout(d),L=tlog(d),tot=sum(W.items,x=>x.s),done=sum(W.items.map((x,i)=>Math.min(x.s,L.sets?.[i]||0)),v=>v);
  const tg=chalTarget(d),pu=pushes(d),pen=penalty(d),cr=crea(),y=tlog(addDays(d,-1));
  el.innerHTML=`
- <div class="hero thero"><div class="hgrid"><div><div class="lab">${WDL[pd(d).getDay()]} · Woche ${W.w+1}</div><div class="big num" style="font-size:clamp(26px,7.5vw,38px)">${esc(W.name)}</div><div class="sub">${done>=tot?'Heute erledigt. Stark!':`${tot-done} ${tot-done===1?'Satz':'Sätze'} offen`}</div></div>
+ <div class="hero thero"><div class="hgrid"><div><div class="lab">${WDL[pd(d).getDay()]} · Woche ${W.w+1}</div><div class="big num" style="font-size:clamp(32px,9vw,44px)">${esc(W.name)}</div><div class="sub" style="font-weight:600">${esc(W.sub)}</div><div class="sub">${done>=tot?'Heute erledigt. Stark!':`${tot-done} ${tot-done===1?'Satz':'Sätze'} offen`}${W.min?` · ca. ${W.min} Min.`:''} · Variante ${W.B?'B':'A'}</div></div>
   <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.2)"/><circle cx="60" cy="60" r="50" stroke="#fff" stroke-dasharray="314.2" stroke-dashoffset="${(314.2*(1-done/Math.max(1,tot))).toFixed(1)}" style="transition:stroke-dashoffset 1s"/></svg><div class="c"><div><b>${done}/${tot}</b>Sätze</div></div></div></div>
-  <div class="row" style="margin-top:14px;position:relative;flex-wrap:wrap"><button class="btn" id="tSpecial" style="background:rgba(255,255,255,.18);box-shadow:none">${L.special?'Doch normales Training':'Heute Spezialtraining'}</button><button class="btn" id="tRest" style="background:#fff;color:#c2331b;box-shadow:none">Pause 60 Sek.</button></div></div>
+  <div class="row" style="margin-top:14px;position:relative;"><button class="btn" id="tSpecial" style="min-height:44px;background:rgba(255,255,255,.18);box-shadow:none">${L.special?'Doch normales Training':'Heute Spezialtraining'}</button></div></div>
  ${W.w>=2?`<div class="card row" style="margin-top:14px"><div class="grow"><h3>Zeit für einen neuen Test</h3><div class="mute">Seit ${W.w} Wochen gleicher Max-Test. Teste neu, dann passt sich dein Plan an.</div></div><a class="btn" href="#tplan" style="display:grid;place-items:center;text-decoration:none">Testen</a></div>`:''}
- <h2>Training heute <small>Tippe die Sätze ab</small></h2>
- <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0);return`<div class="tex ${n>=x.s?'ok':''}"><div class="grow"><div style="font-weight:600">${esc(x.n)}</div><div class="mute">${repTxt(x)}</div></div><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(x.n)}">${j<n?'✓':j+1}</button>`).join('')}</div></div>`}).join('')}</div>
+ <h2>Training heute <small>Übung antippen für Anleitung</small></h2>
+ <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0),hd=i===0||W.items[i-1].sec!==x.sec;return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex ${n>=x.s?'ok':''}"><button class="grow exn" data-ex="${x.id}"><span class="exname">${esc(exName(x.id))}</span><span class="mute">${repTxt(x)}</span><span class="exi">Anleitung ›</span></button><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(exName(x.id))}">${j<n?'✓':x.s===1?'✓':j+1}</button>`).join('')}</div></div>`}).join('')}</div>
+
  <h2>Liegestütz-Challenge <small>${chalStreak()} ${chalStreak()===1?'Tag':'Tage'} in Folge</small></h2>
  <div class="card"><div class="row"><div class="grow"><div class="mute">Heute</div><div class="num" style="font-size:36px;margin-top:4px"><span style="color:${pu>=tg?'var(--mint)':'var(--ink)'}">${pu}</span> <span class="mute" style="font-size:20px">/ ${tg}</span></div></div>${pu>=tg?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Geschafft</span>':''}</div>
   <div class="bar" style="--c:var(--co);height:12px"><i style="width:${Math.min(100,pu/Math.max(1,tg)*100)}%"></i></div>
@@ -916,7 +1001,6 @@ function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
  <div class="card"><h3>${ed?'Einstellungen':'Los geht es'}</h3><form id="tsForm">
  ${ed?'':`<label for="tsPush">Wie viele Liegestütze schaffst du am Stück?</label><input id="tsPush" inputmode="numeric" placeholder="z. B. 25">
  <label for="tsPull">Wie viele Pull-ups schaffst du am Stück? (0 ist okay)</label><input id="tsPull" inputmode="numeric" placeholder="z. B. 5">`}
- <label>Hast du zu Hause eine Klimmzugstange?</label><div class="chips"><input type="radio" name="tsBar" id="tsb-1" value="1" ${c.bar!==false?'checked':''}><label for="tsb-1">Ja</label><input type="radio" name="tsBar" id="tsb-0" value="0" ${c.bar===false?'checked':''}><label for="tsb-0">Nein</label></div>
  <label>Liegestütz-Challenge</label><div class="chips"><input type="radio" name="tsChal" id="tsc-l" value="leiter" ${c.chal!=='fix'?'checked':''}><label for="tsc-l">Leiter: jeden Tag +1</label><input type="radio" name="tsChal" id="tsc-f" value="fix" ${c.chal==='fix'?'checked':''}><label for="tsc-f">Jeden Tag gleich viele</label></div>
  <label for="tsN">Start (Liegestütze pro Tag)</label><input id="tsN" inputmode="numeric" value="${c.chalN??20}">
  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsLim">Handy-Limit pro Tag (Min.)</label><input id="tsLim" inputmode="numeric" value="${c.limit??120}"></div><div style="background:none;border:0;padding:0"><label for="tsRate">Strafe pro 10 Min. drüber</label><input id="tsRate" inputmode="numeric" value="${c.rate??5}"></div></div>
@@ -932,8 +1016,8 @@ function vTplan(){
  const d=dk(),start=addDays(d,-((pd(d).getDay()+6)%7)),t=lastTest();
  el.innerHTML=`<h2>Deine Woche <small>Woche ${tweek(d)+1} seit dem letzten Test</small></h2>
  ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items,x=>x.s),dn=sum(W.items.map((x,j)=>Math.min(x.s,L.sets?.[j]||0)),v=>v);
-  return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)}</div><div class="mute">${W.items.map(x=>esc(x.n)+(x.u==='x'?'':' '+repTxt(x))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
- <p class="mute">Mittwoch und Freitag sind Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
+  return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)} <span class="mute" style="font-weight:400">· ${esc(W.sub)}</span></div><div class="mute">${W.items.filter(x=>x.sec!=='Aufwärmen'&&x.sec!=='Cool-down').map(x=>esc(exName(x.id))+(x.u==='x'?'':' '+(x.s>1?x.s+'×':'')+x.r+(x.u==='s'?'s':x.u==='min'?' Min.':''))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
+ <p class="mute">Mittwoch und Freitag sind Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Die Übungen wechseln jede Woche zwischen Variante A und B, damit der Körper neue Reize bekommt. Nordic Curls und Copenhagen Plank stammen aus dem FIFA-11+-Programm und schützen vor typischen Fussballverletzungen. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
  <h2>Neuer Max-Test <small>zuletzt ${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'short'})}: ${num(t.push)} / ${num(t.pull)}</small></h2>
  <div class="card"><form id="ttForm"><p class="mute" style="margin:0">Gut aufwärmen, dann so viele saubere Wiederholungen wie möglich am Stück.</p>
   <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="ttPush">Liegestütze</label><input id="ttPush" inputmode="numeric" placeholder="${num(t.push)}"></div><div style="background:none;border:0;padding:0"><label for="ttPull">Pull-ups</label><input id="ttPull" inputmode="numeric" placeholder="${num(t.pull)}"></div></div>
@@ -956,21 +1040,27 @@ function vTstats(){
   ${[['Liegestütze diese Woche',week('push')],['Liegestütze total',all('push')],['Pull-ups total',all('pull')],['Kniebeugen total',all('squat')],['Trainings erledigt',ls.filter(l=>l.done).length],['Challenge-Rekord',best+' Tage'],['Kreatin in Folge',creaStreak()+' Tage'],['Training-XP',tXP()]].map(x=>`<div><div class="mute">${x[0]}</div><div class="num" style="font-size:24px">${typeof x[1]==='number'?x[1].toLocaleString('de-CH'):x[1]}</div></div>`).join('')}</div>`
 }
 /* Training: Ereignisse */
-let restT=null;
+let restT=null,restLeft=0;
+function restStop(){clearInterval(restT);$('#restBar').hidden=true;document.body.classList.remove('resting')}
+function restStart(sec,n){clearInterval(restT);restLeft=sec;const bar=$('#restBar');bar.hidden=false;document.body.classList.add('resting');$('#rbN').textContent='Pause nach '+n;
+ const tick=()=>{const m=Math.floor(restLeft/60),ss=String(restLeft%60).padStart(2,'0');$('#rbT').textContent=m+':'+ss;if(restLeft<=0){clearInterval(restT);$('#rbT').textContent='Los!';try{navigator.vibrate?.([200,100,200])}catch(e){}setTimeout(()=>{if(restLeft<=0)bar.hidden=true},2500)}restLeft--};tick();restT=setInterval(tick,1000)}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.ts){const[i,j]=t.dataset.ts.split(':').map(Number),d=dk(),L=tlog(d),W=workout(d),x=W.items[i],cur=Math.min(x.s,L.sets?.[i]||0),nv=j<cur&&j===cur-1?j:j+1;
   const sets={...(L.sets||{}),[i]:nv},reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(nv-cur)*x.r);
   const tot=sum(W.items,y=>y.s),dn=sum(W.items.map((y,k)=>Math.min(y.s,sets[k]||0)),v=>v),was=L.done;
-  saveLog({...L,sets,reps,done:dn>=tot});if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
+  saveLog({...L,sets,reps,done:dn>=tot});if(nv>cur&&nv<x.s&&x.rest)restStart(x.rest,exName(x.id));if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
  if(t.dataset.addp){const n=+t.dataset.addp,d=dk(),b=pushes(d),tg=chalTarget(d);addReps('push',n);if(b<tg&&b+n>=tg){confetti();toast('Challenge geschafft! +10 XP')}return}
  if(t.id==='tSpecial'){const L=tlog(dk());saveLog({...L,special:!L.special,sets:{},done:false});return}
- if(t.id==='tRest'){clearInterval(restT);let s=60;t.textContent='Pause 60';restT=setInterval(()=>{s--;const b=$('#tRest');if(b)b.textContent=s>0?'Pause '+s:'Weiter!';if(s<=0){clearInterval(restT);try{navigator.vibrate?.(300)}catch(e){}}},1000);return}
+ if(t.id==='rbSkip'){restStop();return}
+ if(t.id==='rbAdd'){restLeft+=15;return}
  if(t.id==='tCrea'){const L=tlog(dk());saveLog({...L,crea:!L.crea});if(!L.crea)toast('Kreatin abgehakt · +2 XP');return}
  if(t.id==='tPack'){$('#newPack').innerHTML=`<div class="row" style="margin-top:10px"><input id="npPrice" inputmode="decimal" placeholder="Preis CHF" value="${tcfg().price||''}"><button class="btn" id="npOk">OK</button></div><div class="mute" style="margin-top:6px">Die Dose wird als Ausgabe (Gesundheit & Pflege) im Geld-Bereich erfasst.</div>`;return}
  if(t.id==='npOk'){const c=tcfg(),price=num($('#npPrice').value);document.activeElement.blur();put({...c,packSince:dk(),price:price||c.price});
   if(price>0&&cfg()){const p=cfg().pots.find(p=>/gesund|freizeit|sonst|divers|shopping/i.test(p.n))||cfg().pots[0];put({id:'e-'+uid(),k:'e',a:price,pot:p?.id||'',c:'gesundheit',n:'Kreatin',d:dk()})}
   toast(price>0?`Neue Dose: ${chf2(price)} als Ausgabe erfasst`:'Neue Dose gestartet');return}
+ if(t.dataset.ex){exInfo(t.dataset.ex);return}
+ if(t.id==='exClose'){$('#exSheet').classList.remove('on');sheetOn=false;render();return}
  if(t.id==='tsEdit'){tEdit=true;vTplan();return}
  if(t.id==='tsCancel'){tEdit=false;vTplan();return}
 });
@@ -979,7 +1069,7 @@ document.addEventListener('submit',e=>{
  if(f.id==='tsForm'){e.preventDefault();const ed=tcfg(),d=dk();
   const base={...(ed||{id:'tcfg',start:d,chalStart:d,packSince:d})};
   const chal=document.querySelector('input[name=tsChal]:checked')?.value||'leiter';
-  const nc={...base,bar:document.querySelector('input[name=tsBar]:checked')?.value!=='0',chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value)};
+  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value)};
   if(ed&&(ed.chal!==chal||num(ed.chalN)!==nc.chalN))nc.chalStart=d;
   if(!ed){const pu=num($('#tsPush').value),pl=num($('#tsPull').value);if(!(pu>0)){$('#tsPush').focus();toast('Gib deine Liegestütze ein');return}
    const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
@@ -993,6 +1083,7 @@ document.addEventListener('submit',e=>{
 /* Schnell-Erfassen Training */
 function openTSheet(){$('#tsAmt').value='';$('#tSheet').classList.add('on');sheetOn=true;setTimeout(()=>$('#tsAmt').focus(),50)}
 $('#tfab').onclick=()=>{if(!tcfg()){location.hash='training';return}openTSheet()};
+$('#exSheet').addEventListener('click',e=>{if(e.target.id==='exSheet'){$('#exSheet').classList.remove('on');sheetOn=false;render()}});
 $('#tSheet').addEventListener('click',e=>{if(e.target.id==='tSheet'||e.target.id==='tsClose'){$('#tSheet').classList.remove('on');sheetOn=false;render()}});
 $('#tsQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){$('#tsAmt').value=num($('#tsAmt').value)+num(b.dataset.q)}});
 $('#tqForm').addEventListener('submit',e=>{e.preventDefault();const n=num($('#tsAmt').value);if(!(n>0))return;const k=document.querySelector('input[name=tqEx]:checked')?.value||'push';
