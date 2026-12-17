@@ -1,0 +1,5 @@
+{
+  "zeitzone": "Europe/Zurich",
+  "morgen": { "zeit": "07:30", "titel": "Guten Morgen", "text": "Kurz Schlaf eintragen und Kreatin nehmen. Dauert 10 Sekunden." },
+  "training": { "zeit": "18:00", "tage": [1, 2, 4, 6], "titel": "Zeit fürs Training", "text": "Dein Plan für heute wartet. Los geht's!" }
+}

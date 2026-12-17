@@ -1,0 +1,29 @@
+name: Push-Erinnerungen
+on:
+  schedule:
+    # Morgen 07:30 und Training 18:00 Zürich (Winter- und Sommerzeit in UTC)
+    - cron: '30 5,6 * * *'
+    - cron: '0 16,17 * * *'
+  workflow_dispatch:
+    inputs:
+      art:
+        description: 'test, morgen oder training'
+        default: 'test'
+permissions:
+  contents: read
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --omit=dev --no-audit --no-fund
+        working-directory: push
+      - run: node send.mjs
+        working-directory: push
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          ART: ${{ github.event.inputs.art }}

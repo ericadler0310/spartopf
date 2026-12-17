@@ -1112,6 +1112,16 @@ function coachCard(L){const st=coachState(),last=(L.coach||[]).slice(-1)[0],chip
  <form id="coForm"><div class="pills" style="margin-bottom:10px">${chips.map(c=>`<button type="button" class="pill" data-cq="${c}">${c}</button>`).join('')}</div>
  <div class="row" style="gap:8px"><input id="coIn" placeholder="z. B. Knie tut etwas weh, war müde" autocomplete="off" maxlength="300"><button class="btn" type="submit" aria-label="Senden" style="min-width:52px;padding:0 14px">➤</button></div></form>
  ${act.length?`<div class="mute" style="margin:12px 0 6px">Aktiv</div><div class="pills">${act.join('')}</div>`:''}</div>`}
+const VAPID='BOcIz3JLa2tGKUjTPAlYMk2KOHazIfVVPccC-rpG9UeqKGNtq7MLveKLW5ZFuXJoFtMg-cR0kL_n09al8twi1VY';
+function pushBox(){const c=tcfg()||{},ios=/iphone|ipad/i.test(navigator.userAgent),inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return`<div class="tipbox" style="margin-top:0">${ios&&!inst?'Öffne Spartopf über das Symbol auf deinem Home-Bildschirm, dann kannst du Push-Nachrichten einschalten.':'Dieses Gerät oder dieser Browser unterstützt keine Push-Nachrichten. Auf dem iPhone: Spartopf vom Home-Bildschirm öffnen (ab iOS 16.4).'}</div>`;
+ if(c.pushSub&&Notification.permission==='granted')return`<div class="row"><div class="rdot" style="background:var(--mint)"></div><div class="grow"><div style="font-weight:600">Push ist eingeschaltet</div><div class="mute">Damit sie ankommen, schick Claude einmal deinen Code.</div></div></div><button class="btn alt wide" type="button" id="pushCopy">Code kopieren</button><textarea id="pushCode" hidden readonly style="width:100%;margin-top:8px;font-size:12px;min-height:90px">${esc(JSON.stringify(c.pushSub))}</textarea>`;
+ if(Notification.permission==='denied')return`<div class="tipbox" style="margin-top:0">Mitteilungen sind blockiert. Erlaube sie unter Einstellungen → Mitteilungen → Spartopf.</div>`;
+ return`<button class="btn wide" type="button" id="pushOn" style="margin-top:0">Push-Nachrichten einschalten</button>`}
+async function pushEnable(){try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Mitteilungen nicht erlaubt');$('#pushBox').innerHTML=pushBox();return}
+ const reg=await navigator.serviceWorker.ready,b=VAPID.replace(/-/g,'+').replace(/_/g,'/'),raw=atob(b+'='.repeat((4-b.length%4)%4)),key=Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+ const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ put({...tcfg(),pushSub:sub.toJSON()});tEdit=true;toast('Push eingeschaltet');}catch(e){toast('Push ging nicht: '+(e.message||e))}}
 function vTraining(){
  const el=$('#v-training'),c=tcfg();
  if(!c){el.innerHTML=tSetup();return}
@@ -1169,10 +1179,7 @@ function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
  <div class="chips">${[['bag','Rucksack mit Gewicht'],['band','Widerstandsband'],['rope','Springseil']].map(([k,n])=>`<input type="checkbox" id="tsG-${k}" ${c[k]?'checked':''}><label for="tsG-${k}">${n}</label>`).join('')}</div>
  <label for="tsKg">Gewicht im Rucksack (kg)</label><input id="tsKg" inputmode="decimal" value="${c.bagKg||''}" placeholder="z. B. 8 (Bücher, Wasserflaschen)">
  <p class="mute" style="margin:8px 0 0">Die App baut deine Ausrüstung automatisch in den Plan ein. Wird eine Übung zu leicht (z. B. über 20 Kniebeugen), kommt der Rucksack dazu. Mit Band gibt es Pull-Aparts, Face Pulls, Monster Walks und Pallof Press, mit Springseil wärmst du mit Seilspringen auf. Einzelne Übungen tauschst du direkt in der Anleitung.</p>
- ${ed?`<h3 style="margin-top:22px">Erinnerungen aufs Handy</h3><div class="mute" style="margin:2px 0 6px">Die App trägt die Erinnerungen in deinen iPhone-Kalender ein. Er meldet sich dann jeden Tag, auch wenn die App zu ist.</div>
- <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsRm">Morgen: Schlaf + Kreatin</label><input type="time" id="tsRm" value="${c.remM||'07:30'}"></div><div style="background:none;border:0;padding:0"><label for="tsRt">Training</label><input type="time" id="tsRt" value="${c.remT||'18:00'}"></div></div>
- <button class="btn alt wide" type="button" id="tsIcs">Erinnerungen in Kalender eintragen</button>
- <p class="mute" style="margin:8px 0 0">Das Training kommt nur an deinen Trainingstagen. Danach auf „Alle hinzufügen“ tippen. Wenn du die Zeiten änderst, die alten Termine im Kalender löschen und neu eintragen.</p>`:''}
+ ${ed?`<h3 style="margin-top:22px">Erinnerungen</h3><div class="mute" style="margin:2px 0 10px">Push-Nachrichten direkt von Spartopf: jeden Morgen um 7:30 (Schlaf + Kreatin) und an Trainingstagen um 18:00.</div><div id="pushBox">${pushBox()}</div>`:''}
  <h3 style="margin-top:22px">Kreatin</h3>
  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsDose">Gramm pro Tag</label><input id="tsDose" inputmode="decimal" value="${c.dose??3}"></div><div style="background:none;border:0;padding:0"><label for="tsPack">Dose in Gramm</label><input id="tsPack" inputmode="decimal" value="${c.pack??500}"></div></div>
  <label for="tsPrice">Preis der Dose CHF (optional)</label><input id="tsPrice" inputmode="decimal" value="${c.price||''}" placeholder="z. B. 29.90">
@@ -1281,12 +1288,8 @@ document.addEventListener('click',e=>{
  if(t.dataset.swap!=null){const[f,to]=t.dataset.swap.split(':'),c=tcfg(),sw={...(c.swap||{})};if(to)sw[f]=to;else delete sw[f];put({...c,swap:sw});$('#exSheet').classList.remove('on');sheetOn=false;render();toast(to?`Getauscht: ${exName(to)}`:'Original wiederhergestellt');return}
  if(t.id==='exClose'){$('#exSheet').classList.remove('on');sheetOn=false;render();return}
  if(t.id==='tsEdit'){tEdit=true;vTplan();return}
- if(t.id==='tsIcs'){const m=$('#tsRm').value||'07:30',tr=$('#tsRt').value||'18:00',c=tcfg();put({...c,remM:m,remT:tr});
-  const BD=['SU','MO','TU','WE','TH','FR','SA'],days=[0,1,2,3,4,5,6].filter(dn=>!['rest','ball'].includes(TTYPE[dn])).map(dn=>BD[dn]);
-  const st=addDays(dk(),1).replace(/-/g,''),T=v=>v.replace(':','')+'00',now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-  const ev=(uid,t,sum,desc,rr)=>['BEGIN:VEVENT','UID:'+uid+'@spartopf','DTSTAMP:'+now,'DTSTART:'+st+'T'+T(t),'DURATION:PT10M','RRULE:'+rr,'SUMMARY:'+sum,'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+sum,'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Spartopf//DE','CALSCALE:GREGORIAN',...ev('morgen',m,'Spartopf: Schlaf eintragen + Kreatin','Öffne Spartopf → Training → Schlaf & Erholung.','FREQ=DAILY'),...(days.length?ev('training',tr,'Spartopf: Zeit fürs Training','Dein Plan wartet in Spartopf.','FREQ=WEEKLY;BYDAY='+days.join(',')):[]),'END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.download='spartopf-erinnerungen.ics';document.body.appendChild(a);a.click();a.remove();toast('Kalender öffnet sich: „Alle hinzufügen“ tippen');return}
+ if(t.id==='pushOn'){pushEnable();return}
+ if(t.id==='pushCopy'){const v=JSON.stringify(tcfg().pushSub);(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Code kopiert. Schick ihn Claude im Chat.')).catch(()=>{$('#pushCode').hidden=false;$('#pushCode').select()});return}
  if(t.id==='tsCancel'){tEdit=false;vTplan();return}
 });
 document.addEventListener('submit',e=>{
@@ -1294,7 +1297,7 @@ document.addEventListener('submit',e=>{
  if(f.id==='tsForm'){e.preventDefault();const ed=tcfg(),d=dk();
   const base={...(ed||{id:'tcfg',start:d,chalStart:d,packSince:d})};
   const chal=document.querySelector('input[name=tsChal]:checked')?.value||'leiter';
-  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num(base.limit)||120,rate:num(base.rate)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value),bag:$('#tsG-bag').checked,band:$('#tsG-band').checked,db:false,kb:false,bars:false,rope:$('#tsG-rope').checked,bagKg:num($('#tsKg').value)};if($('#tsRm')){nc.remM=$('#tsRm').value;nc.remT=$('#tsRt').value}
+  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num(base.limit)||120,rate:num(base.rate)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value),bag:$('#tsG-bag').checked,band:$('#tsG-band').checked,db:false,kb:false,bars:false,rope:$('#tsG-rope').checked,bagKg:num($('#tsKg').value)};
   if($('#tsW1')){const wk={};[0,1,2,3,4,5,6].forEach(dn=>wk[dn]=$('#tsW'+dn).value);nc.week=wk}
   if(ed&&(ed.chal!==chal||num(ed.chalN)!==nc.chalN))nc.chalStart=d;
   nc.pchal=document.querySelector('input[name=tsPc]:checked')?.value||'leiter';nc.pchalN=num($('#tsPn').value)||10;if(!ed||ed.pchal!==nc.pchal||num(ed.pchalN)!==nc.pchalN)nc.pchalStart=d;
