@@ -215,6 +215,8 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .tskip{opacity:.6}.tskip .tdn{text-decoration:line-through}
 .skiprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.skiprow .ghost{padding:4px 0;min-height:0}
 .skippart{display:none}.skipday .skippart{display:block}.skipday .trpart{display:none}
+.cmsg{background:var(--card2);border-radius:16px 16px 16px 4px;padding:12px 14px;margin-bottom:10px;display:grid;gap:6px;font-size:15px}.cmsg.me{background:var(--ink);color:var(--bg);border-radius:16px 16px 4px 16px;margin-left:18%;}
+.cpill{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--a1) 12%,transparent);color:var(--ink);border-radius:99px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600}.cpill button{width:26px;height:26px;border-radius:50%;background:var(--card);font-size:12px}
 .lmtag{display:inline-block;margin:4px 6px 2px 0;font-size:12px;font-weight:700;color:var(--co);background:color-mix(in srgb,var(--co) 12%,transparent);border-radius:99px;padding:3px 9px}
 .lmbox{position:relative;margin-top:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:grid;gap:4px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}.pill{min-height:40px;padding:0 11px;border-radius:99px;background:var(--card2);font-weight:600;font-size:14px;color:var(--ink)}.pill.on{background:var(--ink);color:var(--bg)}
@@ -965,11 +967,50 @@ function loadMode(ds,ty){const why=[];let f=1,noJump=false;const L=tlog(ds);
  if(isBall(addDays(ds,1))){f=Math.min(f,.85);const lg=ty==='legs'||ty==='full';if(lg)noJump=true;why.push(lg?'Morgen Fussball: weniger Sätze, keine Sprünge':'Morgen Fussball: etwas weniger Sätze')}
  if(isBall(addDays(ds,-1))&&ty!=='pull'&&ty!=='push'){noJump=true;f=Math.min(f,.85);why.push('Gestern Fussball: Beine schonen, keine Sprünge')}
  const sc=rdyScore(L.rdy);if(sc!=null&&!L.rdyOk){if(sc<=1){f=Math.min(f,.7);noJump=true;why.push('Erholung tief: heute locker')}else if(sc<=3){f=Math.min(f,.85);why.push('Erholung mittel: etwas weniger')}}
+ if(L.light){f=Math.min(f,.75);noJump=true;why.push('Coach: heute locker')}
+ if(L.short){f=Math.min(f,.7);why.push('Coach: wenig Zeit, kurzes Training')}
  const y=tlog(addDays(ds,-1)),y2=tlog(addDays(ds,-2));if(num(y.rpe)>=9&&num(y2.rpe)>=9){f=Math.min(f,.85);why.push('Zwei sehr harte Tage: kurz durchatmen')}
  return{f,why,noJump}}
 function repAdj(id,ds){let best=null;for(const l of tlogs()){if(l.d>=ds||!l.res?.[id])continue;if(!best||l.d>best.d)best=l}
  if(!best)return null;const r=best.res[id],q=num(r.a)/Math.max(1,num(r.r));
  if(q<1)return{f:Math.max(.7,q),b:0};if(num(best.rpe)&&num(best.rpe)<=6)return{f:1,b:1};return null}
+/* Coach: versteht kurze Texte und passt den Plan an */
+const PARTS={knie:{n:'Knie',re:/knie/,ex:['jumpsq','squat','bulgar','revlunge','skater','burpee','goblet']},
+ schulter:{n:'Schulter',re:/schulter/,ex:['push','pushwide','diamond','decline','pike','dips','pdips','dbpress','pullup','chinup','negpull','shtap','burpee','hang']},
+ ellbogen:{n:'Ellbogen',re:/ellbogen|ellenbogen/,ex:['diamond','dips','pdips','chinup','pullup','negpull','pike']},
+ hand:{n:'Handgelenk',re:/handgelenk|hand/,ex:['push','pushwide','diamond','decline','pike','shtap','burpee','climber','dips']},
+ ruecken:{n:'Rücken',re:/rücken|ruecken|kreuz/,ex:['superman','dbrdl','kbswing','burpee','legraise','jumpsq']},
+ leiste:{n:'Leiste',re:/leiste|adduktor/,ex:['copen','skater','monster','bulgar']},
+ hinten:{n:'Oberschenkel hinten',re:/oberschenkel|hamstring|zerrung/,ex:['nordic','dbrdl','kbswing','jumpsq','skater','glute']},
+ fuss:{n:'Wade/Fuss',re:/wade|achilles|sprunggelenk|knöchel|knoechel|fuss|fuß/,ex:['calf','jumpsq','skater','rope','hampel','burpee']}};
+const VAR={push:['pushwide','decline'],pushwide:['decline','push'],decline:['pushwide','push'],diamond:['dips','push'],pike:['decline','dips'],dips:['diamond','pike'],pullup:['chinup'],chinup:['pullup'],negpull:['chinup','scap'],scap:['hang','negpull'],inrow:['chinup','pullup'],
+ squat:['revlunge','bulgar'],bulgar:['revlunge','squat'],revlunge:['bulgar','squat'],glute:['nordic','superman'],calf:['skater','glute'],jumpsq:['skater','squat'],nordic:['glute','superman'],copen:['sideplank','pallof'],
+ kneeraise:['legraise','deadbug'],legraise:['kneeraise','hollow'],superman:['birddog','glute'],birddog:['superman','deadbug'],hollow:['plank','deadbug'],shtap:['climber','plank'],deadbug:['hollow','birddog'],sideplank:['copen','plank'],burpee:['climber','jumpsq'],skater:['jumpsq','revlunge'],climber:['burpee','shtap'],plank:['hollow','sideplank']};
+function coachState(){const c=tcfg()||{},d=dk(),av=Object.fromEntries(Object.entries(c.avoid||{}).filter(([,u])=>u>=d));return{vol:num(c.vol)||1,av}}
+function coachParse(txt){const t=' '+txt.toLowerCase()+' ',A=[],act={};
+ const has=r=>r.test(t);
+ const pain=has(/schmerz|weh|tut weh|verletz|stechen|zwick|verdreht|geschwollen/);
+ if(pain){const parts=Object.keys(PARTS).filter(k=>PARTS[k].re.test(t));act.avoid=parts;
+  A.push(parts.length?`${parts.map(k=>PARTS[k].n).join(' und ')}: Ich pausiere die belastenden Übungen für 7 Tage.`:'Schmerzen: Heute nur locker. Sag mir, wo es weh tut (z. B. Knie, Schulter), dann pausiere ich die passenden Übungen.');
+  act.light=true;A.push('Wichtig: Bei Schmerzen nicht durchziehen. Wird es nach ein paar Tagen nicht besser oder ist es stark, lass es von einem Arzt oder Physio anschauen.')}
+ if(has(/zu leicht|zu einfach|zu locker|sehr leicht|easy|unterfordert|mehr machen|geht mehr/)&&!has(/nicht (zu )?leicht|zu schwer/)&&!pain){act.vol=.1;A.push('Zu leicht: Ab dem nächsten Training gibt es rund 10 % mehr Wiederholungen.')}
+ if(has(/zu schwer|zu viel|zu hart|nicht geschafft|nicht schaffen|kaputt|am limit|überfordert|ueberfordert/)){act.vol=-.1;A.push('Zu schwer: Ich nehme rund 10 % der Wiederholungen raus. Lieber sauber als viel.')}
+ if(has(/müde|muede|erschöpft|erschoepft|schlapp|platt|schlecht geschlafen|wenig geschlafen|krank|erkält|erkaelt|schlecht drauf|fühle mich schlecht|nicht gut|keine energie|keine lust/)){act.light=true;A.push('Müde: Heute und morgen gibt es weniger Sätze und keine Sprünge.')}
+ if(has(/krank|fieber|erkält|erkaelt|grippe/)){A.push('Bei Fieber oder Krankheit: gar nicht trainieren, erst wenn du wieder fit bist. Lass den Tag einfach weg.')}
+ if(has(/muskelkater/)){act.light=true;A.push(has(/stark|extrem|heftig|viel/)?'Starker Muskelkater: Morgen locker und ohne Sprünge. Viel trinken, leicht bewegen.':'Muskelkater ist normal. Leichte Bewegung hilft, ich nehme morgen etwas raus.')}
+ if(has(/wenig zeit|keine zeit|kurz|stress|eilig/)){act.short=true;A.push('Wenig Zeit: Heute nur der Hauptteil, ohne Finisher, mit weniger Sätzen.')}
+ if(has(/andere übung|andere uebung|abwechslung|langweilig|neue übung|neue uebung|immer das gleiche/)){act.vary=true;A.push('Abwechslung: Ich habe im Hauptteil neue Übungen für dich eingesetzt. In der Anleitung kannst du jederzeit tauschen.')}
+ if(!A.length&&!has(/nicht gut|schlecht/)&&has(/gut|super|stark|top|motiviert|perfekt|lief|geil|mega/)){A.push('Stark! Der Plan bleibt so und steigert sich wie geplant. Weiter so.')}
+ if(!A.length)A.push('Notiert. Schreib zum Beispiel „zu leicht“, „zu schwer“, „müde“, „Knie tut weh“, „wenig Zeit“ oder „andere Übungen“, dann passe ich den Plan an.');
+ return{A,act}}
+function coachApply(txt){const d=dk(),{A,act}=coachParse(txt),c=tcfg(),nc={...c},L=tlog(d),nl={...L};
+ if(act.vol)nc.vol=Math.min(1.5,Math.max(.6,Math.round(((num(c.vol)||1)+act.vol)*100)/100));
+ if(act.avoid?.length){const av={...(c.avoid||{})};act.avoid.forEach(k=>av[k]=addDays(d,7));nc.avoid=av}
+ if(act.vary){const nv=[],sw={...(c.swap||{})},W=workout(d),cur=new Set(W.items.map(x=>x.id));W.items.filter(x=>x.sec==='Hauptteil'||x.sec==='Finisher'||/^Zirkel/.test(x.sec)).forEach(x=>{const al=(VAR[x.id]||[]).filter(a=>!cur.has(a)&&hasGear(EX[a]?.q));if(al.length){const to=al[0];const orig=Object.keys(sw).find(k=>sw[k]===x.id)||x.id;sw[orig]=to;cur.add(to);nv.push(exName(x.id)+' → '+exName(to))}});nc.swap=sw;const k=A.findIndex(a=>a.startsWith('Abwechslung'));if(k>=0)A[k]=nv.length?'Abwechslung: '+nv.join(', ')+'. Gilt ab jetzt, in der Anleitung kannst du zurücktauschen.':'Heute ist schon alles abwechslungsreich. Tippe auf eine Übung, um sie gezielt zu tauschen.'}
+ if(act.light){nl.light=1;const T=tlog(addDays(d,1));put({...T,light:1})}
+ if(act.short)nl.short=1;
+ nl.coach=[...(L.coach||[]),{q:txt,a:A,t:Date.now()}].slice(-6);
+ put(nc);saveLog(nl);return A}
 function workout(ds){
  const c=tcfg();if(!c)return null;
  const L=tlog(ds),ty=L.special?'special':TTYPE[pd(ds).getDay()];
@@ -1015,6 +1056,9 @@ function workout(ds){
   if(!y.wt&&c.bag&&num(c.bagKg)>0&&WT[y.id]&&!y.u&&y.r>=WT[y.id][0]){y.wt=num(c.bagKg);y.r=WT[y.id][1]+Math.floor(w/2)}
   if(!y.u){const ad=repAdj(y.id,ds);if(ad)y.r=Math.max(1,Math.round(y.r*ad.f)+ad.b)}
   if(y.s>1&&lm.f<1)y.s=Math.max(2,Math.round(y.s*lm.f));
+  const cv=num(c.vol)||1;if(cv!==1&&y.u!=='x'&&y.u!=='min')y.r=Math.max(1,Math.round(y.r*cv));
+  const pz=Object.keys(c.avoid||{}).find(k=>c.avoid[k]>=ds&&PARTS[k]?.ex.includes(y.id));if(pz)y.paused=PARTS[pz].n;
+  if(tlog(ds).short&&y.sec==='Finisher')y.paused='wenig Zeit';
   items[i]=y});
  const min=Math.round(sum(items,x=>x.u==='x'?0:x.s*((x.u==='s'?x.r:x.u==='min'?x.r*60:x.r*3)+(x.s>1?(x.rest||45):10)))/60);
  return{ty,name:TNAME[ty],sub:TSUB[ty],items,w:wk,B,min,lm}
@@ -1061,11 +1105,18 @@ function rdyCard(L){const r=L.rdy||{},sc=rdyScore(r),h=sleepH(r);
 function lastSleep(ds){let b=null;for(const l of tlogs()){if(l.d<ds&&l.rdy?.bed&&(!b||l.d>b.d))b=l}return b?.rdy}
 function actRow(L,x,i){const a=L.res?.[x.id]?.a??x.r;return`<div class="actrow"><span class="mute grow">Pro Satz geschafft</span><button class="tset sm" data-act="${i}:-1" aria-label="weniger">−</button><b class="num ${a<x.r?'lo':a>x.r?'hi':''}">${a}</b><button class="tset sm" data-act="${i}:1" aria-label="mehr">+</button></div>`}
 const rpeTxt=v=>v<=4?'Sehr locker. Nächstes Mal gibt es eine Wiederholung mehr.':v<=6?'Locker. Die App steigert dich etwas schneller.':v<=8?'Genau richtig. So soll Training sein.':'Sehr hart. Wenn das öfter passiert, nimmt die App etwas raus.';
+function coachCard(L){const st=coachState(),last=(L.coach||[]).slice(-1)[0],chips=['Zu leicht','Zu schwer','Müde','Muskelkater','Wenig Zeit','Andere Übungen','Lief super'];
+ const act=[...(st.vol!==1?[`<span class="cpill">Wiederholungen ${st.vol>1?'+':''}${Math.round((st.vol-1)*100)} % <button data-cvol="1" aria-label="zurücksetzen">✕</button></span>`]:[]),...Object.entries(st.av).map(([k,u])=>`<span class="cpill">${esc(PARTS[k].n)} geschont bis ${pd(u).getDate()}.${pd(u).getMonth()+1}. <button data-cav="${k}" aria-label="aufheben">✕</button></span>`)];
+ return`<h2>Coach <small>Schreib, wie es war</small></h2><div class="card">
+ ${last?`<div class="cmsg me">${esc(last.q)}</div><div class="cmsg">${last.a.map(a=>`<div>${esc(a)}</div>`).join('')}</div>`:`<div class="mute" style="margin-bottom:10px">Wie war das Training? Wie fühlst du dich? Tut etwas weh? Der Coach passt deinen Plan an.</div>`}
+ <form id="coForm"><div class="pills" style="margin-bottom:10px">${chips.map(c=>`<button type="button" class="pill" data-cq="${c}">${c}</button>`).join('')}</div>
+ <div class="row" style="gap:8px"><input id="coIn" placeholder="z. B. Knie tut etwas weh, war müde" autocomplete="off" maxlength="300"><button class="btn" type="submit" aria-label="Senden" style="min-width:52px;padding:0 14px">➤</button></div></form>
+ ${act.length?`<div class="mute" style="margin:12px 0 6px">Aktiv</div><div class="pills">${act.join('')}</div>`:''}</div>`}
 function vTraining(){
  const el=$('#v-training'),c=tcfg();
  if(!c){el.innerHTML=tSetup();return}
  if(!c.pchalStart){put({...c,pchalStart:dk()});return}
- const d=dk(),W=workout(d),L=tlog(d),tot=sum(W.items.filter((x,i)=>!L.drop?.[i]),x=>x.s),done=sum(W.items.map((x,i)=>L.drop?.[i]?0:Math.min(x.s,L.sets?.[i]||0)),v=>v);
+ const d=dk(),W=workout(d),L=tlog(d),tot=sum(W.items.filter((x,i)=>!L.drop?.[i]&&!x.paused),x=>x.s),done=sum(W.items.map((x,i)=>L.drop?.[i]||x.paused?0:Math.min(x.s,L.sets?.[i]||0)),v=>v);
  const tg=chalTarget(d),pu=pushes(d),pen=penalty(d),cr=crea(),y=tlog(addDays(d,-1));
  el.classList.toggle('skipday',!!L.skip);
  el.innerHTML=`<div class="hero thero skippart"><div style="position:relative"><div class="lab">${WDL[pd(d).getDay()]}</div><div class="big num" style="font-size:clamp(32px,9vw,44px)">Heute frei</div><div class="sub">Du hast das Training heute ausgelassen. Es zählt nicht in der Analyse.</div><button class="btn" data-skip="${d}" style="margin-top:14px;min-height:44px;background:rgba(255,255,255,.18);box-shadow:none">Doch trainieren</button></div></div>
@@ -1079,9 +1130,10 @@ function vTraining(){
  ${rdyCard(L)}
  <div class="trpart">
  <h2>Training heute <small>Übung antippen für Anleitung</small></h2>
- <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0),hd=i===0||W.items[i-1].sec!==x.sec;if(L.drop?.[i])return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex dropped"><div class="grow"><span class="exname">${esc(exName(x.id))}</span><span class="mute">Heute weggelassen</span></div><button class="ghost" data-undrop="${i}">Zurückholen</button></div>`;return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex ${n>=x.s?'ok':''}"><button class="grow exn" data-ex="${x.id}" data-i="${i}"><span class="exname">${esc(exName(x.id))}</span><span class="mute">${repTxt(x)}</span><span class="exi">Anleitung ›</span></button><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(exName(x.id))}">${j<n?'✓':x.s===1?'✓':j+1}</button>`).join('')}</div>${n>=x.s&&!x.u&&x.r>0&&x.sec!=='Aufwärmen'&&x.sec!=='Cool-down'?actRow(L,x,i):''}</div>`}).join('')}</div>
+ <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0),hd=i===0||W.items[i-1].sec!==x.sec;if(x.paused)return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex dropped"><div class="grow"><span class="exname">${esc(exName(x.id))}</span><span class="mute">Pausiert: ${esc(x.paused)}</span></div></div>`;if(L.drop?.[i])return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex dropped"><div class="grow"><span class="exname">${esc(exName(x.id))}</span><span class="mute">Heute weggelassen</span></div><button class="ghost" data-undrop="${i}">Zurückholen</button></div>`;return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex ${n>=x.s?'ok':''}"><button class="grow exn" data-ex="${x.id}" data-i="${i}"><span class="exname">${esc(exName(x.id))}</span><span class="mute">${repTxt(x)}</span><span class="exi">Anleitung ›</span></button><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(exName(x.id))}">${j<n?'✓':x.s===1?'✓':j+1}</button>`).join('')}</div>${n>=x.s&&!x.u&&x.r>0&&x.sec!=='Aufwärmen'&&x.sec!=='Cool-down'?actRow(L,x,i):''}</div>`}).join('')}</div>
  ${done>0&&W.ty!=='rest'?`<h2>Wie hart war es? <small>1 = locker, 10 = am Limit</small></h2><div class="card"><div class="rpe">${Array.from({length:10},(_,k)=>`<button class="${num(L.rpe)===k+1?'on':''}" data-rpe="${k+1}" style="--h:${120-k*12}">${k+1}</button>`).join('')}</div><div class="mute" style="margin-top:10px">${L.rpe?rpeTxt(num(L.rpe)):'Die App nutzt das für die nächsten Trainings.'}</div></div>`:''}
 
+ ${W.ty!=='rest'||true?coachCard(L):''}
  </div>
  <h2>Liegestütz-Challenge <small>${chalStreak()} ${chalStreak()===1?'Tag':'Tage'} in Folge</small></h2>
  <div class="card"><div class="row"><div class="grow"><div class="mute">Heute</div><div class="num" style="font-size:36px;margin-top:4px"><span style="color:${pu>=tg?'var(--mint)':'var(--ink)'}">${pu}</span> <span class="mute" style="font-size:20px">/ ${tg}</span></div></div>${pu>=tg?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Geschafft</span>':''}</div>
@@ -1133,7 +1185,7 @@ function vTplan(){
  const d=dk(),start=addDays(d,-((pd(d).getDay()+6)%7)),t=lastTest();
  el.innerHTML=`<h2>Deine Woche <small>Woche ${tweek(d)+1} seit dem letzten Test</small></h2>
  <div class="card row"><div class="grow"><div style="font-weight:600">${isDeload(d)?'Diese Woche: Deload':'Nächste Deload-Woche'}</div><div class="mute">${isDeload(d)?'Rund 40 % weniger Sätze. So wird der Körper stärker statt müde.':`in ${4-planWeek(d)%5} ${4-planWeek(d)%5===1?'Woche':'Wochen'}. Jede 5. Woche ist leichter.`}</div></div></div>
- ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items.filter((x,j)=>!L.drop?.[j]),x=>x.s),dn=sum(W.items.map((x,j)=>L.drop?.[j]?0:Math.min(x.s,L.sets?.[j]||0)),v=>v);
+ ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items.filter((x,j)=>!L.drop?.[j]&&!x.paused),x=>x.s),dn=sum(W.items.map((x,j)=>L.drop?.[j]||x.paused?0:Math.min(x.s,L.sets?.[j]||0)),v=>v);
   const tr=!['rest','ball'].includes(W.ty),miss=tr&&ds<d&&!L.done&&!L.skip;
   return`<div class="card tday ${ds===d?'today':''} ${L.skip?'tskip':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)} <span class="mute" style="font-weight:400">· ${esc(W.sub)}</span></div>${W.lm.why.filter(t=>!/^Erholung|^Zwei/.test(t)).map(t=>`<div class="lmtag">${esc(t.split(':')[0])}</div>`).join('')}<div class="mute">${W.items.filter(x=>x.sec!=='Aufwärmen'&&x.sec!=='Cool-down').map(x=>esc(exName(x.id))+(x.u==='x'?'':' '+(x.s>1?x.s+'×':'')+x.r+(x.u==='s'?'s':x.u==='min'?' Min.':''))).join(' · ')}</div></div>${dn>=tot&&ds<=d&&!L.skip?'<b style="color:var(--mint)">✓</b>':''}</div>${L.skip?`<div class="skiprow"><span class="mute">Ausgelassen, zählt nicht in der Analyse</span><button class="ghost" data-skip="${ds}">Wiederherstellen</button></div>`:miss?`<div class="skiprow"><span class="mute">${dn?`Nur ${dn} von ${tot} Sätzen gemacht`:'Nichts gemacht'}</span><button class="ghost" data-skip="${ds}" style="color:var(--red)">Tag entfernen</button></div>`:tr&&ds>=d&&!L.done?`<div class="skiprow"><span></span><button class="ghost" data-skip="${ds}" style="color:var(--mute)">${ds===d?'Heute auslassen':'Auslassen'}</button></div>`:''}</div>`}).join('')}
  <p class="mute">${[1,2,3,4,5,6,0].filter(dn=>TTYPE[dn]==='ball').map(dn=>WDL[dn]).join(' und ')||'Kein Tag'} ${[1,2,3,4,5,6,0].filter(dn=>TTYPE[dn]==='ball').length>1?'sind':'ist'} Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Die Übungen wechseln jede Woche zwischen Variante A und B, damit der Körper neue Reize bekommt. Nordic Curls und Copenhagen Plank stammen aus dem FIFA-11+-Programm und schützen vor typischen Fussballverletzungen. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
@@ -1199,7 +1251,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.ts){const[i,j]=t.dataset.ts.split(':').map(Number),d=dk(),L=tlog(d),W=workout(d),x=W.items[i],cur=Math.min(x.s,L.sets?.[i]||0),nv=j<cur&&j===cur-1?j:j+1;
   const sets={...(L.sets||{}),[i]:nv},reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(nv-cur)*x.r);
-  const tot=sum(W.items.filter((y,k)=>!L.drop?.[k]),y=>y.s),dn=sum(W.items.map((y,k)=>L.drop?.[k]?0:Math.min(y.s,sets[k]||0)),v=>v),was=L.done;
+  const tot=sum(W.items.filter((y,k)=>!L.drop?.[k]&&!y.paused),y=>y.s),dn=sum(W.items.map((y,k)=>L.drop?.[k]||y.paused?0:Math.min(y.s,sets[k]||0)),v=>v),was=L.done;
   const res={...(L.res||{})};if(nv>=x.s&&!x.u&&x.r>0&&!res[x.id])res[x.id]={r:x.r,a:x.r};if(nv<x.s&&res[x.id]&&res[x.id].a===x.r)delete res[x.id];
   saveLog({...L,sets,reps,res,done:dn>=tot});if(nv>cur&&nv<x.s&&x.rest)restStart(x.rest,exName(x.id));if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
  if(t.dataset.rd){const[k,v]=t.dataset.rd.split(':'),L=tlog(dk()),rdy={...(L.rdy||{}),[k]:k==='sl'?v:+v};saveLog({...L,rdy,rdyEdit:rdyScore(rdy)==null?L.rdyEdit:false});return}
@@ -1208,6 +1260,9 @@ document.addEventListener('click',e=>{
  if(t.dataset.rpe){const L=tlog(dk());saveLog({...L,rpe:+t.dataset.rpe});return}
  if(t.dataset.act){const[i,dlt]=t.dataset.act.split(':').map(Number),d=dk(),L=tlog(d),x=workout(d).items[i],res={...(L.res||{})},old=res[x.id]?.a??x.r,a=Math.max(0,Math.min(x.r*3,old+dlt));
   res[x.id]={r:x.r,a};const reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(a-old)*x.s);saveLog({...L,res,reps});return}
+ if(t.dataset.cq){const i=$('#coIn');i.value=(i.value?i.value+', ':'')+t.dataset.cq;return}
+ if(t.dataset.cvol){const c=tcfg();put({...c,vol:1});toast('Wiederholungen zurückgesetzt');return}
+ if(t.dataset.cav){const c=tcfg(),av={...(c.avoid||{})};delete av[t.dataset.cav];put({...c,avoid:av});toast('Übungen wieder aktiv');return}
  if(t.dataset.addu){const n=+t.dataset.addu,d=dk(),b=pullsDone(d),tg=pullTarget(d);addReps('pull',n);if(b<tg&&b+n>=tg){confetti();toast('Pull-up-Challenge geschafft! +10 XP')}return}
  if(t.dataset.addp){const n=+t.dataset.addp,d=dk(),b=pushes(d),tg=chalTarget(d);addReps('push',n);if(b<tg&&b+n>=tg){confetti();toast('Challenge geschafft! +10 XP')}return}
  if(t.id==='tSpecial'){const L=tlog(dk());saveLog({...L,special:!L.special,sets:{},done:false});return}
@@ -1220,7 +1275,7 @@ document.addEventListener('click',e=>{
   toast(price>0?`Neue Dose: ${chf2(price)} als Ausgabe erfasst`:'Neue Dose gestartet');return}
  if(t.dataset.ex){exInfo(t.dataset.ex,t.dataset.i);return}
  if(t.dataset.drop!=null||t.dataset.undrop!=null){const i=t.dataset.drop??t.dataset.undrop,d=dk(),L=tlog(d),dr={...(L.drop||{})};if(t.dataset.drop!=null)dr[i]=1;else delete dr[i];
-  const W=workout(d),tot=sum(W.items.filter((x,j)=>!dr[j]),x=>x.s),dn=sum(W.items.map((x,j)=>dr[j]?0:Math.min(x.s,L.sets?.[j]||0)),v=>v);
+  const W=workout(d),tot=sum(W.items.filter((x,j)=>!dr[j]&&!x.paused),x=>x.s),dn=sum(W.items.map((x,j)=>dr[j]||x.paused?0:Math.min(x.s,L.sets?.[j]||0)),v=>v);
   put({...L,drop:dr,done:tot>0&&dn>=tot});$('#exSheet').classList.remove('on');sheetOn=false;render();if(t.dataset.drop!=null)toast(`${exName(W.items[i].id)} heute weggelassen`);return}
  if(t.dataset.skip){const L=tlog(t.dataset.skip);put({...L,skip:!L.skip});toast(L.skip?'Tag wiederhergestellt':'Tag entfernt, zählt nicht mehr in der Analyse');return}
  if(t.dataset.swap!=null){const[f,to]=t.dataset.swap.split(':'),c=tcfg(),sw={...(c.swap||{})};if(to)sw[f]=to;else delete sw[f];put({...c,swap:sw});$('#exSheet').classList.remove('on');sheetOn=false;render();toast(to?`Getauscht: ${exName(to)}`:'Original wiederhergestellt');return}
@@ -1247,6 +1302,7 @@ document.addEventListener('submit',e=>{
    const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
    put({id:'tt-'+uid(),k:'tt',d,push:pu,pull:pl});for(let i=1;i<=tk;i++){const L=tlog(addDays(d,-i));put({...L,crea:true})}}
   document.activeElement.blur();tEdit=false;put(nc);if(!ed){confetti();toast('Dein Trainingsplan steht! +20 XP')}else toast('Einstellungen gespeichert');if(location.hash!=='#training'&&!ed)location.hash='training';return}
+ if(f.id==='coForm'){e.preventDefault();const v=$('#coIn').value.trim();if(!v)return;document.activeElement.blur();coachApply(v);toast('Coach hat geantwortet');return}
  if(f.id==='rdForm'){e.preventDefault();const g=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
   if(g('rdso')==null||g('rden')==null){toast('Bitte noch Muskelkater und Energie antippen');return}
   const L=tlog(dk());document.activeElement.blur();saveLog({...L,rdy:{bed:$('#rdBed').value,wake:$('#rdWake').value,q:+g('rdQ'),wk:+g('rdWk'),so:+g('rdso'),en:+g('rden')},rdyEdit:false});
