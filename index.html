@@ -202,6 +202,20 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .wcard{background:linear-gradient(135deg,#0e1033,#1b2a8f 60%,#00a3e8);color:#fff;border:0;position:relative;overflow:hidden}
 .wcard .mute{color:rgba(255,255,255,.75)}
 .cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:fall 2.4s ease-in forwards}
+[hidden]{display:none!important}
+.area{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;margin:4px 0 6px}
+.area a{display:grid;place-items:center;min-height:40px;border-radius:11px;text-decoration:none;color:var(--mute);font-weight:600}
+.area a.on{background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
+.thero{background:radial-gradient(120% 90% at 100% 0,#ffb020 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#c2185b 0,transparent 60%),linear-gradient(135deg,#ff5a36,#e0341f);box-shadow:0 24px 50px -20px rgba(255,90,54,.6)}
+.tex{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tex .grow{flex:1 1 150px}.tex:last-child{border:0}.tex.ok .grow>div:first-child{color:var(--mint)}
+.tsets{display:flex;gap:6px;flex-wrap:wrap}
+.tset{width:44px;height:44px;border-radius:14px;background:var(--card2);font-weight:700;font-family:var(--hd)}
+.tset.on{background:linear-gradient(135deg,#ff5a36,#ff8a3d);color:#fff}
+.tday{margin:8px 0}.tday.today{border-color:var(--co);box-shadow:0 0 0 2px color-mix(in srgb,var(--co) 30%,transparent)}
+.tdn{width:42px;height:42px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-family:var(--hd);flex:none}
+.tday.today .tdn{background:var(--co);color:#fff}
+#tsQuick .btn{min-height:44px;padding:0 18px}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.cf{display:none}.bar i,.flow i{transition:none}.anim *,.sheet .in,.toast.on{animation:none!important}}
 </style>
@@ -214,6 +228,7 @@ nav.tabs a.on svg{stroke:var(--a1)}
    <span class="pill" id="hLevel"></span>
    <button class="icon" id="toPlan" aria-label="Monatsplan bearbeiten"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
+  <div class="area" role="tablist"><a href="#uebersicht" id="arG">Geld</a><a href="#training" id="arT">Training</a></div>
   <div id="hero"></div>
  </div>
 </header>
@@ -224,9 +239,21 @@ nav.tabs a.on svg{stroke:var(--a1)}
  <section class="view wrap" id="v-ziele"></section>
  <section class="view wrap" id="v-vermoegen"></section>
  <section class="view wrap" id="v-plan"></section>
+ <section class="view wrap" id="v-training"></section>
+ <section class="view wrap" id="v-tplan"></section>
+ <section class="view wrap" id="v-tstats"></section>
 </main>
 
-<nav class="tabs" aria-label="Bereiche">
+<nav class="tabs" id="navT" aria-label="Training" hidden>
+ <div class="in">
+  <a href="#training" data-v="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Heute</a>
+  <a href="#tplan" data-v="tplan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</a>
+  <button class="fab" id="tfab" aria-label="Wiederholungen eintragen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a href="#tstats" data-v="tstats"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Fortschritt</a>
+  <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Geld</a>
+ </div>
+</nav>
+<nav class="tabs" id="navG" aria-label="Bereiche">
  <div class="in">
   <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Übersicht</a>
   <a href="#ausgaben" data-v="ausgaben"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Ausgaben</a>
@@ -256,6 +283,14 @@ nav.tabs a.on svg{stroke:var(--a1)}
 </div>
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-label="Sparziel"><form class="in" id="gForm"></form></div>
+
+<div class="sheet" id="tSheet" role="dialog" aria-modal="true" aria-label="Wiederholungen eintragen"><form class="in" id="tqForm">
+  <div class="row"><h3 class="grow">Wiederholungen eintragen</h3><button type="button" class="ghost" id="tsClose">Schliessen</button></div>
+  <div class="chips" style="margin-top:8px"><input type="radio" name="tqEx" id="tq-push" value="push" checked><label for="tq-push">Liegestütze</label><input type="radio" name="tqEx" id="tq-pull" value="pull"><label for="tq-pull">Pull-ups</label><input type="radio" name="tqEx" id="tq-squat" value="squat"><label for="tq-squat">Kniebeugen</label></div>
+  <label for="tsAmt">Anzahl</label><input id="tsAmt" class="amtin" inputmode="numeric" placeholder="0" autocomplete="off">
+  <div class="chips" id="tsQuick" style="margin-top:10px"><button type="button" class="btn alt" data-q="5">+5</button><button type="button" class="btn alt" data-q="10">+10</button><button type="button" class="btn alt" data-q="20">+20</button><button type="button" class="btn alt" data-q="50">+50</button></div>
+  <button class="btn wide" type="submit">Eintragen</button>
+ </form></div>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo" type="button">Rückgängig</button></div>
 
@@ -384,7 +419,7 @@ function game(){
  let goodMonths=0;
  if(c){let k=addM(curP(),-1);const first=pk(c.start||dk());for(let i=0;i<36&&k>=first;i++){const m=month(k);if(m.ex.length&&m.spent<=m.pots)goodMonths++;k=addM(k,-1)}}
  const rv=Object.values(S).filter(o=>o.k==='rv'&&!o.x&&o.moved>0).length;
- const xp=rv*50+(c?100:0)+e.length*10+deps*25+reached*200+st.cur*5+goodMonths*150+(w.saved+w.inv>0?50:0);
+ const xp=tXP()+rv*50+(c?100:0)+e.length*10+deps*25+reached*200+st.cur*5+goodMonths*150+(w.saved+w.inv>0?50:0);
  const lvl=Math.floor(xp/300)+1;
  const titles=['Sparschwein','Münzsammler','Budget-Profi','Spar-Stratege','Finanz-Ninja','Vermögens-Architekt','Spar-Legende'];
  const B=[
@@ -416,10 +451,12 @@ function counts(){
   requestAnimationFrame(step)})
 }
 
+function lvlPill(){const g=game();return`<i style="--p:${(g.inLvl/3).toFixed(0)}"><span>${g.lvl}</span></i>${g.xp.toLocaleString('de-CH')} XP`}
 function hero(){
+ if(typeof TV!=='undefined'&&TV.includes(view)){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill();return}
  const c=cfg(),m=month(),g=game();
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
- $('#hLevel').innerHTML=`<i style="--p:${(g.inLvl/3).toFixed(0)}"><span>${g.lvl}</span></i>${g.xp.toLocaleString('de-CH')} XP`;
+ $('#hLevel').innerHTML=lvlPill();
  if(!c){$('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Willkommen bei Spartopf</div><div class="big num" style="font-size:clamp(34px,10vw,48px)">Dein Geld.<br>Klar im Blick.</div><p class="sub" style="max-width:30em">Lohn, Fixkosten und Töpfe einmal eintragen. Danach jede Ausgabe mit einem Tipp erfassen und zusehen, wie dein Sparbetrag wächst.</p><button class="btn" id="goPlan" style="background:#fff;color:#1a2fd6;margin-top:8px">Monatsplan erstellen</button></div></div>`;return}
  const td=m.today-m.todaySpent,used=m.pots?m.spent/m.pots:0,R=50,C=2*Math.PI*R,free=Math.max(0,m.restPots);
  $('#hero').innerHTML=`<div class="hero">
@@ -668,16 +705,17 @@ function book(){
 }
 function render(anim){
  if(ready&&cfg()&&wealth().booked!==mk()){setTimeout(book,0)}
- hero();
+ const tr=TV.includes(view);$('#navT').hidden=!tr;$('#navG').hidden=tr;$('#arG').classList.toggle('on',!tr);$('#arT').classList.toggle('on',tr);
+ if(tr){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill()}else hero();
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
  const ae=document.activeElement;
  if(!(sheetOn||(ae&&ae.closest&&ae.closest('#v-'+view)&&ae.matches('input')))){
   const v=$('#v-'+view);if(anim){v.classList.add('anim');setTimeout(()=>v.classList.remove('anim'),900)}
-  ({uebersicht:vOverview,ausgaben:vExpenses,ziele:vGoals,vermoegen:vWealth,plan:vPlan})[view]()}
+  ({uebersicht:vOverview,ausgaben:vExpenses,ziele:vGoals,vermoegen:vWealth,plan:vPlan,training:vTraining,tplan:vTplan,tstats:vTstats})[view]()}
  counts()
 }
-function route(){const h=location.hash.slice(1);view=['uebersicht','ausgaben','ziele','vermoegen','plan'].includes(h)?h:'uebersicht';if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=['uebersicht','ausgaben','ziele','vermoegen','plan',...TV].includes(h)?h:'uebersicht';if(view!=='tplan')tEdit=false;if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 
@@ -723,7 +761,7 @@ function syncPot(){
  if(p){const r=document.getElementById('ap-'+p.id);if(r)r.checked=true}
 }
 $('#aCats').addEventListener('change',syncPot);
-function closeSheet(){sheetOn=false;editRec=null;$('#sheet').classList.remove('on');$('#gSheet').classList.remove('on');editGoal=null;render()}
+function closeSheet(){sheetOn=false;editRec=null;$('#sheet').classList.remove('on');$('#gSheet').classList.remove('on');$('#tSheet').classList.remove('on');editGoal=null;render()}
 function openGoal(g){editGoal=g||null;goalForm();sheetOn=true;$('#gSheet').classList.add('on');$('#gForm').scrollTop=0}
 $('#gSheet').addEventListener('click',e=>{if(e.target.id==='gSheet')closeSheet()});
 $('#gForm').addEventListener('change',gCalc);$('#gForm').addEventListener('input',gCalc);
@@ -800,6 +838,166 @@ document.addEventListener('submit',e=>{
  if(e.target.id==='wForm'){e.preventDefault();
   const w={...wealth(),id:'wealth',saved:num($('#wSaved').value),inv:num($('#wInv').value)};w.hist={...(w.hist||{}),[mk()]:w.saved+w.inv};document.activeElement.blur();put(w);vWealth();toast('Vermögen gespeichert')}
 });
+
+/* ---------- Training ---------- */
+const TV=['training','tplan','tstats'];
+const tcfg=()=>S.tcfg&&!S.tcfg.x?S.tcfg:null;
+const tlog=d=>S['tl-'+d]&&!S['tl-'+d].x?S['tl-'+d]:{id:'tl-'+d,k:'tl',d,sets:{},reps:{}};
+const tlogs=()=>Object.values(S).filter(o=>o.k==='tl'&&!o.x);
+const tests=()=>Object.values(S).filter(o=>o.k==='tt'&&!o.x).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+const addDays=(ds,n)=>{const d=pd(ds);d.setDate(d.getDate()+n);return dk(d)};
+const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const TTYPE={0:'rest',1:'legs',2:'push',3:'ball',4:'pull',5:'ball',6:'full'};
+const TNAME={rest:'Erholung & Mobility',legs:'Beine & Core',push:'Push: Brust, Schultern, Trizeps',pull:'Pull: Rücken, Bizeps, Core',full:'Ganzkörper',ball:'Fussball',special:'Spezialtraining'};
+function lastTest(){const t=tests();return t[t.length-1]||{d:tcfg()?.start||dk(),push:10,pull:0}}
+const tweek=ds=>Math.max(0,Math.floor(dayDiff(lastTest().d,ds)/7));
+function workout(ds){
+ const c=tcfg();if(!c)return null;
+ const L=tlog(ds),ty=L.special?'special':TTYPE[pd(ds).getDay()];
+ const t=lastTest(),w=Math.min(tweek(ds),6),pct=.5+.05*w,mp=Math.max(4,num(t.push)),pl=num(t.pull),bar=c.bar!==false;
+ const P=f=>Math.max(3,Math.round(mp*f));
+ const pullEx=bar?(pl>=3?[{k:'pull',n:'Pull-ups',s:5,r:Math.max(1,Math.round(pl*pct))}]:[{k:'pull',n:'Negative Pull-ups (5 Sek. runter)',s:4,r:3+Math.floor(w/2)},{n:'Hängen an der Stange',s:3,r:20+5*w,u:'s'}])
+  :[{n:'Tisch-Rudern (unter dem Tisch)',s:4,r:8+w},{n:'Handtuch-Rudern an der Tür',s:3,r:10+w}];
+ const X={
+  push:[{k:'push',n:'Liegestütze',s:5,r:P(pct)},{n:'Pike Push-ups',s:3,r:P(.3)},{n:'Dips am Stuhl',s:3,r:8+w},{n:'Unterarmstütz',s:3,r:30+5*w,u:'s'}],
+  pull:[...pullEx,{n:'Superman',s:3,r:12+w},{n:'Seitstütz pro Seite',s:3,r:20+5*w,u:'s'},{n:'Hollow Hold',s:3,r:20+5*w,u:'s'}],
+  legs:[{k:'squat',n:'Kniebeugen',s:4,r:15+2*w},{n:'Ausfallschritte pro Bein',s:3,r:10+w},{n:'Wadenheben',s:3,r:20+2*w},{n:'Wandsitzen',s:3,r:30+5*w,u:'s'},{n:'Beinheben liegend',s:3,r:10+w}],
+  full:[{k:'push',n:'Liegestütze',s:4,r:P(pct-.05)},...(bar&&pl>=3?[{k:'pull',n:'Pull-ups',s:4,r:Math.max(1,Math.round(pl*(pct-.05)))}]:pullEx.slice(0,1)),{n:'Burpees',s:3,r:8+w},{n:'Mountain Climbers',s:3,r:30,u:'s'},{n:'Unterarmstütz',s:2,r:40+5*w,u:'s'}],
+  ball:[{n:'Fussball-Training',s:1,r:0,u:'x'},{n:'Dehnen danach',s:1,r:5,u:'min'}],
+  special:[{n:'Spezialtraining',s:1,r:0,u:'x'},{n:'Dehnen danach',s:1,r:5,u:'min'}],
+  rest:[{n:'Mobility: Hüfte, Schultern, Rücken',s:1,r:10,u:'min'},{n:'Spaziergang',s:1,r:20,u:'min'}]};
+ return{ty,name:TNAME[ty],items:X[ty],w:tweek(ds)}
+}
+const repTxt=x=>x.u==='x'?'erledigt?':x.s>1?`${x.s} × ${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':''}`:`${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':''}`;
+function penalty(ds){const c=tcfg(),y=tlog(addDays(ds,-1));if(!c||!(y.screen>0))return 0;return Math.ceil(Math.max(0,y.screen-num(c.limit))/10)*num(c.rate||5)}
+function chalBase(ds){const c=tcfg();if(!c)return 0;return c.chal==='fix'?num(c.chalN):num(c.chalN)+Math.max(0,dayDiff(c.chalStart||c.start,ds))}
+const chalTarget=ds=>chalBase(ds)+penalty(ds);
+const pushes=ds=>tlog(ds).reps.push||0;
+function chalStreak(){const c=tcfg();if(!c)return 0;let d=dk(),n=0;if(pushes(d)<chalTarget(d))d=addDays(d,-1);const st=c.chalStart||c.start;while(d>=st&&pushes(d)>=chalTarget(d)){n++;d=addDays(d,-1)}return n}
+function crea(){const c=tcfg();if(!c||!num(c.pack))return null;const days=tlogs().filter(l=>l.crea&&l.d>=c.packSince).length,left=Math.max(0,num(c.pack)-num(c.dose)*days);
+ return{days,left,dl:Math.floor(left/Math.max(.1,num(c.dose))),perDay:num(c.price)?num(c.price)/(num(c.pack)/Math.max(.1,num(c.dose))):0}}
+function creaStreak(){let d=dk(),n=0;if(!tlog(d).crea)d=addDays(d,-1);while(tlog(d).crea&&n<3650){n++;d=addDays(d,-1)}return n}
+function tXP(){return sum(tlogs(),l=>(l.done?30:0)+(l.crea?2:0)+Math.floor(sum(Object.values(l.reps||{}),v=>v)/10)+(chalBase(l.d)>0&&(l.reps?.push||0)>=chalTarget(l.d)?10:0))+tests().length*20}
+function saveLog(L){put({...L,reps:{...(L.reps||{})},sets:{...(L.sets||{})}})}
+function addReps(k,n,ds=dk()){const L=tlog(ds);const r={...(L.reps||{})};r[k]=Math.max(0,(r[k]||0)+n);saveLog({...L,reps:r})}
+
+function vTraining(){
+ const el=$('#v-training'),c=tcfg();
+ if(!c){el.innerHTML=tSetup();return}
+ const d=dk(),W=workout(d),L=tlog(d),tot=sum(W.items,x=>x.s),done=sum(W.items.map((x,i)=>Math.min(x.s,L.sets?.[i]||0)),v=>v);
+ const tg=chalTarget(d),pu=pushes(d),pen=penalty(d),cr=crea(),y=tlog(addDays(d,-1));
+ el.innerHTML=`
+ <div class="hero thero"><div class="hgrid"><div><div class="lab">${WDL[pd(d).getDay()]} · Woche ${W.w+1}</div><div class="big num" style="font-size:clamp(26px,7.5vw,38px)">${esc(W.name)}</div><div class="sub">${done>=tot?'Heute erledigt. Stark!':`${tot-done} ${tot-done===1?'Satz':'Sätze'} offen`}</div></div>
+  <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.2)"/><circle cx="60" cy="60" r="50" stroke="#fff" stroke-dasharray="314.2" stroke-dashoffset="${(314.2*(1-done/Math.max(1,tot))).toFixed(1)}" style="transition:stroke-dashoffset 1s"/></svg><div class="c"><div><b>${done}/${tot}</b>Sätze</div></div></div></div>
+  <div class="row" style="margin-top:14px;position:relative;flex-wrap:wrap"><button class="btn" id="tSpecial" style="background:rgba(255,255,255,.18);box-shadow:none">${L.special?'Doch normales Training':'Heute Spezialtraining'}</button><button class="btn" id="tRest" style="background:#fff;color:#c2331b;box-shadow:none">Pause 60 Sek.</button></div></div>
+ ${W.w>=2?`<div class="card row" style="margin-top:14px"><div class="grow"><h3>Zeit für einen neuen Test</h3><div class="mute">Seit ${W.w} Wochen gleicher Max-Test. Teste neu, dann passt sich dein Plan an.</div></div><a class="btn" href="#tplan" style="display:grid;place-items:center;text-decoration:none">Testen</a></div>`:''}
+ <h2>Training heute <small>Tippe die Sätze ab</small></h2>
+ <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0);return`<div class="tex ${n>=x.s?'ok':''}"><div class="grow"><div style="font-weight:600">${esc(x.n)}</div><div class="mute">${repTxt(x)}</div></div><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(x.n)}">${j<n?'✓':j+1}</button>`).join('')}</div></div>`}).join('')}</div>
+ <h2>Liegestütz-Challenge <small>${chalStreak()} ${chalStreak()===1?'Tag':'Tage'} in Folge</small></h2>
+ <div class="card"><div class="row"><div class="grow"><div class="mute">Heute</div><div class="num" style="font-size:36px;margin-top:4px"><span style="color:${pu>=tg?'var(--mint)':'var(--ink)'}">${pu}</span> <span class="mute" style="font-size:20px">/ ${tg}</span></div></div>${pu>=tg?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Geschafft</span>':''}</div>
+  <div class="bar" style="--c:var(--co);height:12px"><i style="width:${Math.min(100,pu/Math.max(1,tg)*100)}%"></i></div>
+  <div class="mute" style="margin-top:8px">${c.chal==='fix'?`Jeden Tag ${num(c.chalN)}`:`Leiter: Tag ${dayDiff(c.chalStart||c.start,d)+1}, jeden Tag einer mehr`}${pen?` · inkl. <b style="color:var(--co)">${pen} Strafe</b> für ${hm(y.screen)} Handy gestern`:''}</div>
+  <div class="chips" style="margin-top:12px">${[5,10,20,25].map(n=>`<button class="btn alt" data-addp="${n}" style="min-height:44px;padding:0 16px">+${n}</button>`).join('')}<button class="btn alt" data-addp="-5" style="min-height:44px;padding:0 14px">−5</button></div></div>
+ <h2>Handyzeit</h2>
+ <div class="card"><form id="scForm"><label for="scIn" style="margin-top:0">Bildschirmzeit gestern (z. B. 2:30 oder 150)</label><div class="row"><input id="scIn" inputmode="numeric" placeholder="Std:Min" value="${y.screen?hm(y.screen,1):''}"><button class="btn" type="submit">OK</button></div></form>
+  <p class="mute" style="margin:8px 0 0">Findest du unter Einstellungen → Bildschirmzeit. Limit ${hm(num(c.limit))}, pro 10 Min. darüber ${num(c.rate||5)} Liegestütze extra.${y.screen?` Gestern: ${hm(y.screen)} → ${pen?'+'+pen+' Liegestütze heute':'im Limit, keine Strafe'}.`:''}</p></div>
+ ${cr?`<h2>Kreatin <small>${creaStreak()} ${creaStreak()===1?'Tag':'Tage'} in Folge</small></h2>
+ <div class="card"><button class="btn wide ${L.crea?'':'alt'}" id="tCrea" style="margin-top:0;${L.crea?'background:linear-gradient(135deg,#0e9f62,#2fdc8f)':''}">${L.crea?'✓ Heute genommen ('+num(c.dose)+' g)':'Heute genommen? Antippen'}</button>
+  <div class="row" style="margin-top:14px"><div class="grow"><div class="mute">Noch in der Dose</div><div class="num" style="font-size:24px">${Math.round(cr.left)} g</div></div><div style="text-align:right"><div class="mute">Reicht noch</div><div class="num" style="font-size:24px;color:${cr.dl<=14?'var(--co)':'var(--ink)'}">${cr.dl} Tage</div></div></div>
+  <div class="bar" style="--c:var(--mint)"><i style="width:${cr.left/num(c.pack)*100}%"></i></div>
+  <div class="mute" style="margin-top:8px">${cr.perDay?`${chf2(cr.perDay)} pro Tag · ${chf(cr.perDay*30)} pro Monat`:'Trag den Preis der Dose ein, dann siehst du die Kosten pro Tag.'}${cr.dl<=14?' · Bald nachkaufen!':''}</div>
+  <div id="newPack"><button class="ghost" id="tPack" style="padding:0;margin-top:6px">Neue Dose gekauft</button></div></div>`:''}`
+}
+const hm=(m,raw)=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return raw?h+':'+String(mm).padStart(2,'0'):(h?h+' Std. ':'')+(mm||!h?mm+' Min.':'')};
+const parseHM=v=>{v=String(v).trim();if(v.includes(':')){const[a,b]=v.split(':');return num(a)*60+num(b)}if(/h/i.test(v)){const m=v.match(/(\d+)\s*h\D*(\d+)?/i);return m?num(m[1])*60+num(m[2]||0):num(v)}return num(v)};
+function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
+ return`${ed?'':`<div class="hero thero" style="margin-top:12px"><div style="position:relative"><div class="lab">Neu: Training</div><div class="big num" style="font-size:clamp(32px,10vw,46px)">Dein Plan.<br>Jeden Tag.</div><p class="sub">Mach einen kurzen Test, dann erstellt Spartopf deinen Trainingsplan rund um dein Fussball-Training. Er wird jede Woche ein bisschen schwerer.</p></div></div>`}
+ <div class="card"><h3>${ed?'Einstellungen':'Los geht es'}</h3><form id="tsForm">
+ ${ed?'':`<label for="tsPush">Wie viele Liegestütze schaffst du am Stück?</label><input id="tsPush" inputmode="numeric" placeholder="z. B. 25">
+ <label for="tsPull">Wie viele Pull-ups schaffst du am Stück? (0 ist okay)</label><input id="tsPull" inputmode="numeric" placeholder="z. B. 5">`}
+ <label>Hast du zu Hause eine Klimmzugstange?</label><div class="chips"><input type="radio" name="tsBar" id="tsb-1" value="1" ${c.bar!==false?'checked':''}><label for="tsb-1">Ja</label><input type="radio" name="tsBar" id="tsb-0" value="0" ${c.bar===false?'checked':''}><label for="tsb-0">Nein</label></div>
+ <label>Liegestütz-Challenge</label><div class="chips"><input type="radio" name="tsChal" id="tsc-l" value="leiter" ${c.chal!=='fix'?'checked':''}><label for="tsc-l">Leiter: jeden Tag +1</label><input type="radio" name="tsChal" id="tsc-f" value="fix" ${c.chal==='fix'?'checked':''}><label for="tsc-f">Jeden Tag gleich viele</label></div>
+ <label for="tsN">Start (Liegestütze pro Tag)</label><input id="tsN" inputmode="numeric" value="${c.chalN??20}">
+ <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsLim">Handy-Limit pro Tag (Min.)</label><input id="tsLim" inputmode="numeric" value="${c.limit??120}"></div><div style="background:none;border:0;padding:0"><label for="tsRate">Strafe pro 10 Min. drüber</label><input id="tsRate" inputmode="numeric" value="${c.rate??5}"></div></div>
+ <h3 style="margin-top:22px">Kreatin</h3>
+ <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsDose">Gramm pro Tag</label><input id="tsDose" inputmode="decimal" value="${c.dose??3}"></div><div style="background:none;border:0;padding:0"><label for="tsPack">Dose in Gramm</label><input id="tsPack" inputmode="decimal" value="${c.pack??500}"></div></div>
+ <label for="tsPrice">Preis der Dose CHF (optional)</label><input id="tsPrice" inputmode="decimal" value="${c.price||''}" placeholder="z. B. 29.90">
+ ${ed?'':`<label for="tsTaken">An wie vielen Tagen vor heute hast du schon genommen?</label><input id="tsTaken" inputmode="numeric" value="2">`}
+ <button class="btn wide" type="submit">${ed?'Speichern':'Plan erstellen'}</button>${ed?'<button class="btn alt wide" type="button" id="tsCancel">Abbrechen</button>':''}</form></div>`}
+let tEdit=false;
+function vTplan(){
+ const el=$('#v-tplan'),c=tcfg();if(!c){el.innerHTML='';location.hash='training';return}
+ if(tEdit){el.innerHTML=tSetup(c);return}
+ const d=dk(),start=addDays(d,-((pd(d).getDay()+6)%7)),t=lastTest();
+ el.innerHTML=`<h2>Deine Woche <small>Woche ${tweek(d)+1} seit dem letzten Test</small></h2>
+ ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items,x=>x.s),dn=sum(W.items.map((x,j)=>Math.min(x.s,L.sets?.[j]||0)),v=>v);
+  return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)}</div><div class="mute">${W.items.map(x=>esc(x.n)+(x.u==='x'?'':' '+repTxt(x))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
+ <p class="mute">Mittwoch und Freitag sind Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
+ <h2>Neuer Max-Test <small>zuletzt ${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'short'})}: ${num(t.push)} / ${num(t.pull)}</small></h2>
+ <div class="card"><form id="ttForm"><p class="mute" style="margin:0">Gut aufwärmen, dann so viele saubere Wiederholungen wie möglich am Stück.</p>
+  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="ttPush">Liegestütze</label><input id="ttPush" inputmode="numeric" placeholder="${num(t.push)}"></div><div style="background:none;border:0;padding:0"><label for="ttPull">Pull-ups</label><input id="ttPull" inputmode="numeric" placeholder="${num(t.pull)}"></div></div>
+  <button class="btn wide" type="submit">Test speichern</button></form></div>
+ <button class="btn alt wide" id="tsEdit">Einstellungen ändern</button>`
+}
+function vTstats(){
+ const el=$('#v-tstats'),c=tcfg();if(!c){el.innerHTML='';return}
+ const ts=tests(),ls=tlogs(),d=dk(),wk=addDays(d,-6);
+ const all=k=>sum(ls,l=>l.reps?.[k]||0),week=k=>sum(ls.filter(l=>l.d>=wk),l=>l.reps?.[k]||0);
+ const mx=Math.max(1,...ts.map(t=>Math.max(num(t.push),num(t.pull))));
+ let best=0,run=0;for(let i=0,x=c.chalStart||c.start;x<=d&&i<3650;i++,x=addDays(x,1)){if(pushes(x)>=chalTarget(x)){run++;best=Math.max(best,run)}else if(x<d)run=0}
+ const first=ts[0],last=ts[ts.length-1];
+ el.innerHTML=`<h2>Fortschritt</h2>
+ <div class="card thero" style="color:#fff;border:0"><div class="mute" style="color:rgba(255,255,255,.8)">Seit dem ersten Test</div>
+  <div class="split"><div><div class="mute" style="color:rgba(255,255,255,.8)">Liegestütze max.</div><div class="num" style="font-size:28px">${num(first?.push)} → ${num(last?.push)}</div></div><div><div class="mute" style="color:rgba(255,255,255,.8)">Pull-ups max.</div><div class="num" style="font-size:28px">${num(first?.pull)} → ${num(last?.pull)}</div></div></div></div>
+ <div class="card"><h3>Max-Tests</h3><div class="hist" style="height:170px">${ts.slice(-8).map(t=>`<div><span style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%"><i style="height:${num(t.push)/mx*100}%;background:var(--co);opacity:1"></i><i style="height:${Math.max(2,num(t.pull)/mx*100)}%;opacity:1"></i></span>${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</div>`).join('')}</div>
+  <div class="legend" style="margin-top:10px"><span style="--c:var(--co);background:var(--card2)">Liegestütze</span><span style="--c:var(--a1);background:var(--card2)">Pull-ups</span></div></div>
+ <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  ${[['Liegestütze diese Woche',week('push')],['Liegestütze total',all('push')],['Pull-ups total',all('pull')],['Kniebeugen total',all('squat')],['Trainings erledigt',ls.filter(l=>l.done).length],['Challenge-Rekord',best+' Tage'],['Kreatin in Folge',creaStreak()+' Tage'],['Training-XP',tXP()]].map(x=>`<div><div class="mute">${x[0]}</div><div class="num" style="font-size:24px">${typeof x[1]==='number'?x[1].toLocaleString('de-CH'):x[1]}</div></div>`).join('')}</div>`
+}
+/* Training: Ereignisse */
+let restT=null;
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.ts){const[i,j]=t.dataset.ts.split(':').map(Number),d=dk(),L=tlog(d),W=workout(d),x=W.items[i],cur=Math.min(x.s,L.sets?.[i]||0),nv=j<cur&&j===cur-1?j:j+1;
+  const sets={...(L.sets||{}),[i]:nv},reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(nv-cur)*x.r);
+  const tot=sum(W.items,y=>y.s),dn=sum(W.items.map((y,k)=>Math.min(y.s,sets[k]||0)),v=>v),was=L.done;
+  saveLog({...L,sets,reps,done:dn>=tot});if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
+ if(t.dataset.addp){const n=+t.dataset.addp,d=dk(),b=pushes(d),tg=chalTarget(d);addReps('push',n);if(b<tg&&b+n>=tg){confetti();toast('Challenge geschafft! +10 XP')}return}
+ if(t.id==='tSpecial'){const L=tlog(dk());saveLog({...L,special:!L.special,sets:{},done:false});return}
+ if(t.id==='tRest'){clearInterval(restT);let s=60;t.textContent='Pause 60';restT=setInterval(()=>{s--;const b=$('#tRest');if(b)b.textContent=s>0?'Pause '+s:'Weiter!';if(s<=0){clearInterval(restT);try{navigator.vibrate?.(300)}catch(e){}}},1000);return}
+ if(t.id==='tCrea'){const L=tlog(dk());saveLog({...L,crea:!L.crea});if(!L.crea)toast('Kreatin abgehakt · +2 XP');return}
+ if(t.id==='tPack'){$('#newPack').innerHTML=`<div class="row" style="margin-top:10px"><input id="npPrice" inputmode="decimal" placeholder="Preis CHF" value="${tcfg().price||''}"><button class="btn" id="npOk">OK</button></div><div class="mute" style="margin-top:6px">Die Dose wird als Ausgabe (Gesundheit & Pflege) im Geld-Bereich erfasst.</div>`;return}
+ if(t.id==='npOk'){const c=tcfg(),price=num($('#npPrice').value);document.activeElement.blur();put({...c,packSince:dk(),price:price||c.price});
+  if(price>0&&cfg()){const p=cfg().pots.find(p=>/gesund|freizeit|sonst|divers|shopping/i.test(p.n))||cfg().pots[0];put({id:'e-'+uid(),k:'e',a:price,pot:p?.id||'',c:'gesundheit',n:'Kreatin',d:dk()})}
+  toast(price>0?`Neue Dose: ${chf2(price)} als Ausgabe erfasst`:'Neue Dose gestartet');return}
+ if(t.id==='tsEdit'){tEdit=true;vTplan();return}
+ if(t.id==='tsCancel'){tEdit=false;vTplan();return}
+});
+document.addEventListener('submit',e=>{
+ const f=e.target;
+ if(f.id==='tsForm'){e.preventDefault();const ed=tcfg(),d=dk();
+  const base={...(ed||{id:'tcfg',start:d,chalStart:d,packSince:d})};
+  const chal=document.querySelector('input[name=tsChal]:checked')?.value||'leiter';
+  const nc={...base,bar:document.querySelector('input[name=tsBar]:checked')?.value!=='0',chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value)};
+  if(ed&&(ed.chal!==chal||num(ed.chalN)!==nc.chalN))nc.chalStart=d;
+  if(!ed){const pu=num($('#tsPush').value),pl=num($('#tsPull').value);if(!(pu>0)){$('#tsPush').focus();toast('Gib deine Liegestütze ein');return}
+   const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
+   put({id:'tt-'+uid(),k:'tt',d,push:pu,pull:pl});for(let i=1;i<=tk;i++){const L=tlog(addDays(d,-i));put({...L,crea:true})}}
+  document.activeElement.blur();tEdit=false;put(nc);if(!ed){confetti();toast('Dein Trainingsplan steht! +20 XP')}else toast('Einstellungen gespeichert');if(location.hash!=='#training'&&!ed)location.hash='training';return}
+ if(f.id==='ttForm'){e.preventDefault();const t=lastTest(),pu=num($('#ttPush').value)||num(t.push),pl=$('#ttPull').value===''?num(t.pull):num($('#ttPull').value);
+  document.activeElement.blur();put({id:'tt-'+uid(),k:'tt',d:dk(),push:pu,pull:pl});const up=pu-num(t.push),up2=pl-num(t.pull);if(up>0||up2>0)confetti();
+  toast(`Test gespeichert${up>0?' · +'+up+' Liegestütze':''}${up2>0?' · +'+up2+' Pull-ups':''} · Plan angepasst`);return}
+ if(f.id==='scForm'){e.preventDefault();const m=parseHM($('#scIn').value),y=addDays(dk(),-1),L=tlog(y);document.activeElement.blur();saveLog({...L,screen:m});const p=penalty(dk());toast(p?`${hm(m)} gestern → +${p} Liegestütze heute`:'Im Limit, keine Strafe. Stark!');return}
+});
+/* Schnell-Erfassen Training */
+function openTSheet(){$('#tsAmt').value='';$('#tSheet').classList.add('on');sheetOn=true;setTimeout(()=>$('#tsAmt').focus(),50)}
+$('#tfab').onclick=()=>{if(!tcfg()){location.hash='training';return}openTSheet()};
+$('#tSheet').addEventListener('click',e=>{if(e.target.id==='tSheet'||e.target.id==='tsClose'){$('#tSheet').classList.remove('on');sheetOn=false;render()}});
+$('#tsQuick').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){$('#tsAmt').value=num($('#tsAmt').value)+num(b.dataset.q)}});
+$('#tqForm').addEventListener('submit',e=>{e.preventDefault();const n=num($('#tsAmt').value);if(!(n>0))return;const k=document.querySelector('input[name=tqEx]:checked')?.value||'push';
+ const d=dk(),b=pushes(d),tg=chalTarget(d);$('#tSheet').classList.remove('on');sheetOn=false;document.activeElement.blur();addReps(k,n);
+ if(k==='push'&&b<tg&&b+n>=tg){confetti();toast('Challenge geschafft! +10 XP')}else toast(`+${n} ${k==='push'?'Liegestütze':k==='pull'?'Pull-ups':'Kniebeugen'} eingetragen`,()=>addReps(k,-n))});
 
 route();
 }
