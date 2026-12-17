@@ -1203,6 +1203,17 @@ function vTplan(){
   <button class="btn wide" type="submit">Test speichern</button></form></div>
  <button class="btn wide" id="tsEdit">Plan anpassen: Tage, Ausrüstung, Challenge</button>`
 }
+function aiExport(){const c=tcfg(),d=dk(),from=addDays(d,-29),ts=tests(),o=[];
+ o.push('SPARTOPF TRAINING EXPORT '+d);
+ o.push('Plan: '+[1,2,3,4,5,6,0].map(dn=>WDL[dn].slice(0,2)+'='+TTYPE[dn]).join(' ')+' | Ausrüstung: Stange'+(c.bag?', Rucksack '+num(c.bagKg)+'kg':'')+(c.band?', Band':'')+(c.rope?', Seil':'')+' | Volumen x'+(num(c.vol)||1));
+ o.push('Max-Tests: '+ts.map(t=>t.d+' push '+num(t.push)+' pull '+num(t.pull)).join('; '));
+ o.push('Challenges: Liegestütze '+(c.chal||'leiter')+' Start '+num(c.chalN)+', heute Ziel '+chalTarget(d)+'; Pull-ups '+(c.pchal||'leiter')+' Start '+(num(c.pchalN)||10)+', heute Ziel '+pullTarget(d));
+ if(Object.keys(c.avoid||{}).length)o.push('Geschont: '+Object.entries(c.avoid).map(([k,u])=>k+' bis '+u).join(', '));
+ o.push('Tag | Typ | Sätze erledigt/geplant | Wdh push/pull/squat | Anstrengung | Schlaf (Bett-Auf, Std, Qualität, wach) | Muskelkater/Energie | Kreatin | Ergebnisse | Notizen');
+ for(let x=from;x<=d;x=addDays(x,1)){const L=tlog(x),W=workout(x),tot=sum(W.items.filter((y,i)=>!L.drop?.[i]&&!y.paused),y=>y.s),dn=sum(W.items.map((y,i)=>L.drop?.[i]||y.paused?0:Math.min(y.s,L.sets?.[i]||0)),v=>v),r=L.rdy||{},h=sleepH(r),rp=L.reps||{};
+  if(!dn&&!L.rpe&&h==null&&!rp.push&&!rp.pull&&!L.crea&&!L.skip&&x<d)continue;
+  o.push([x+' '+WDL[pd(x).getDay()].slice(0,2),L.skip?'AUSGELASSEN':W.ty,dn+'/'+tot,(rp.push||0)+'/'+(rp.pull||0)+'/'+(rp.squat||0),L.rpe||'-',h!=null?`${r.bed}-${r.wake} ${h.toFixed(1)}h ${SQ[num(r.q)]} ${num(r.wk)}x`:'-',r.so!=null?['kein','leicht','stark'][r.so]+'/'+['müde','ok','top'][r.en]:'-',L.crea?'ja':'nein',Object.entries(L.res||{}).map(([id,v])=>id+' '+v.a+'/'+v.r).join(' ')||'-',(L.coach||[]).map(m=>m.q).join(' / ')||'-'].join(' | '))}
+ return o.join('\n')}
 function vTstats(){
  const el=$('#v-tstats'),c=tcfg();if(!c){el.innerHTML='';return}
  const ts=tests(),ls=tlogs(),d=dk(),wk=addDays(d,-6);
@@ -1245,6 +1256,8 @@ function vTstats(){
   <div class="legend" style="margin-top:10px"><span style="--c:var(--co);background:var(--card2)">Liegestütze</span><span style="--c:var(--a1);background:var(--card2)">Pull-ups</span></div></div>
  ${trainCard}
  ${sleepCard}
+ <h2>Von Claude analysieren lassen</h2><div class="card"><div class="mute">Kopiert eine Zusammenfassung deiner letzten 30 Tage: Trainings, Wiederholungen, Anstrengung, Schlaf, Tests, Challenges, Coach-Notizen. Füg sie im Chat bei Claude ein.</div>
+  <button class="btn wide" id="aiCopy">Daten für Claude kopieren</button><textarea id="aiCode" hidden readonly style="width:100%;margin-top:8px;font-size:12px;min-height:140px"></textarea></div>
  <h2>Total</h2>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
   ${[['Liegestütze diese Woche',week('push')],['Liegestütze total',all('push')],['Pull-ups total',all('pull')],['Kniebeugen total',all('squat')],['Trainings erledigt',ls.filter(l=>l.done).length],['Liegestütz-Rekord',best+' Tage'],['Pull-up-Serie',pullStreak()+' Tage'],['Kreatin in Folge',creaStreak()+' Tage'],['Training-XP',tXP()]].map(x=>`<div><div class="mute">${x[0]}</div><div class="num" style="font-size:24px">${typeof x[1]==='number'?x[1].toLocaleString('de-CH'):x[1]}</div></div>`).join('')}</div>`
@@ -1288,6 +1301,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.swap!=null){const[f,to]=t.dataset.swap.split(':'),c=tcfg(),sw={...(c.swap||{})};if(to)sw[f]=to;else delete sw[f];put({...c,swap:sw});$('#exSheet').classList.remove('on');sheetOn=false;render();toast(to?`Getauscht: ${exName(to)}`:'Original wiederhergestellt');return}
  if(t.id==='exClose'){$('#exSheet').classList.remove('on');sheetOn=false;render();return}
  if(t.id==='tsEdit'){tEdit=true;vTplan();return}
+ if(t.id==='aiCopy'){const v=aiExport();(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Kopiert. Jetzt bei Claude im Chat einfügen.')).catch(()=>{const a=$('#aiCode');a.value=v;a.hidden=false;a.select()});return}
  if(t.id==='pushOn'){pushEnable();return}
  if(t.id==='pushCopy'){const v=JSON.stringify(tcfg().pushSub);(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Code kopiert. Schick ihn Claude im Chat.')).catch(()=>{$('#pushCode').hidden=false;$('#pushCode').select()});return}
  if(t.id==='tsCancel'){tEdit=false;vTplan();return}
