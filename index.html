@@ -207,6 +207,10 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .restbar{position:fixed;left:12px;right:12px;bottom:calc(92px + max(12px,env(safe-area-inset-bottom)));max-width:520px;margin:0 auto;z-index:6;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1b1f4a,#0d1030);color:#fff;border-radius:20px;padding:10px 12px 10px 18px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
 .restbar button{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:0 14px;font-weight:600}
 .restbar #rbSkip{background:var(--co)}
+.wkgrid{display:grid;grid-template-columns:44px 1fr;gap:8px 10px;align-items:center}.wkgrid label{margin:0;font-weight:700;font-family:var(--hd)}.wkgrid select{min-height:44px;padding:8px 12px}
+.slb{position:relative;display:flex;align-items:flex-end;gap:4px;height:130px;margin-top:18px}.slb i{flex:1;border-radius:6px 6px 3px 3px}
+.slb b{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);opacity:.6}.slb b span{position:absolute;right:0;top:-18px;font-size:11px;font-weight:600;color:var(--mute)}
+.sll{display:flex;gap:4px;margin-top:6px}.sll span{flex:1;text-align:center;font-size:11px;color:var(--mute)}
 .lmtag{display:inline-block;margin:4px 6px 2px 0;font-size:12px;font-weight:700;color:var(--co);background:color-mix(in srgb,var(--co) 12%,transparent);border-radius:99px;padding:3px 9px}
 .lmbox{position:relative;margin-top:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:grid;gap:4px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}.pill{min-height:40px;padding:0 11px;border-radius:99px;background:var(--card2);font-weight:600;font-size:14px;color:var(--ink)}.pill.on{background:var(--ink);color:var(--bg)}
@@ -870,7 +874,9 @@ const tests=()=>Object.values(S).filter(o=>o.k==='tt'&&!o.x).sort((a,b)=>a.d<b.d
 const addDays=(ds,n)=>{const d=pd(ds);d.setDate(d.getDate()+n);return dk(d)};
 const dayDiff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const WDL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
-const TTYPE={0:'rest',1:'legs',2:'push',3:'ball',4:'pull',5:'ball',6:'full'};
+const TTYPE0={0:'rest',1:'legs',2:'push',3:'ball',4:'pull',5:'ball',6:'full'};
+const TTYPE=new Proxy({},{get:(o,k)=>(tcfg()?.week||TTYPE0)[k]??TTYPE0[k]});
+const TOPT=[['legs','Beine & Core'],['push','Push'],['pull','Pull'],['full','Ganzkörper'],['ball','Fussball'],['rest','Erholung']];
 const TNAME={rest:'Erholung',legs:'Beine & Core',push:'Push-Tag',pull:'Pull-Tag',full:'Ganzkörper-Zirkel',ball:'Fussball',special:'Spezialtraining'};
 const TSUB={rest:'Mobility und lockere Bewegung',legs:'Kraft, Explosivität, Verletzungsschutz',push:'Brust, Schultern, Trizeps',pull:'Rücken, Bizeps, Bauch',full:'Kraft und Kondition',ball:'Aktivieren, spielen, dehnen',special:'Aktivieren, trainieren, dehnen'};
 function lastTest(){const t=tests();return t[t.length-1]||{d:tcfg()?.start||dk(),push:10,pull:0}}
@@ -919,20 +925,36 @@ const EX={
  sham:{n:'Dehnung Oberschenkelrückseite',m:'Oberschenkelrückseite',h:['Ein Bein gestreckt auf eine Erhöhung.','Mit geradem Rücken nach vorne lehnen.'],t:'Nicht wippen.'},
  squad:{n:'Dehnung Oberschenkel vorne',m:'Quadrizeps, Hüftbeuger',h:['Stehend, Fuss zum Gesäss ziehen.','Knie zeigen nach unten, Hüfte nach vorne.'],t:'Zeit pro Seite.'},
  slat:{n:'Latdehnung an der Stange',m:'Latissimus, Schultern',h:['Locker an der Stange hängen oder mit Händen am Türrahmen nach hinten lehnen.','Brustkorb sinken lassen.'],t:'Nach Pull-Training.'},
- pullapart:{n:'Band Pull-Aparts',m:'hintere Schulter, oberer Rücken',h:['Band schulterbreit vor der Brust greifen, Arme gestreckt.','Band auseinanderziehen, bis es die Brust berührt.','Langsam zurück.'],t:'Hält die Schultern gesund, ideal vor Push-Training.'},
- monster:{n:'Monster Walk mit Band',m:'seitliches Gesäss, Knie-Stabilität',h:['Band um die Beine knapp über den Knien.','Leicht in die Knie, kleine Schritte seitlich und diagonal.','Knie drücken immer nach aussen. Schritte pro Richtung.'],t:'Schützt die Knie bei Richtungswechseln.',e:'Band über den Knien, kleinere Schritte',x:'Band an den Fussgelenken'},
- pallof:{n:'Pallof Press mit Band',m:'Core, Anti-Rotation',h:['Band seitlich auf Brusthöhe befestigen (Türklinke).','Seitlich stehen, Band vor der Brust halten.','Arme gerade nach vorne strecken, 2 Sek. halten, zurück. Reps pro Seite.'],t:'Der Rumpf darf sich nicht mitdrehen. Hilft bei Zweikämpfen.'},
- facepull:{n:'Face Pulls mit Band',m:'hintere Schulter, Rotatoren',h:['Band auf Kopfhöhe befestigen.','Zum Gesicht ziehen, Ellbogen hoch und nach aussen.','Oben kurz halten.'],t:'Gegengewicht zu den vielen Liegestützen.'},
+ pullapart:{q:'band',n:'Band Pull-Aparts',m:'hintere Schulter, oberer Rücken',h:['Band schulterbreit vor der Brust greifen, Arme gestreckt.','Band auseinanderziehen, bis es die Brust berührt.','Langsam zurück.'],t:'Hält die Schultern gesund, ideal vor Push-Training.'},
+ monster:{q:'band',n:'Monster Walk mit Band',m:'seitliches Gesäss, Knie-Stabilität',h:['Band um die Beine knapp über den Knien.','Leicht in die Knie, kleine Schritte seitlich und diagonal.','Knie drücken immer nach aussen. Schritte pro Richtung.'],t:'Schützt die Knie bei Richtungswechseln.',e:'Band über den Knien, kleinere Schritte',x:'Band an den Fussgelenken'},
+ pallof:{q:'band',n:'Pallof Press mit Band',m:'Core, Anti-Rotation',h:['Band seitlich auf Brusthöhe befestigen (Türklinke).','Seitlich stehen, Band vor der Brust halten.','Arme gerade nach vorne strecken, 2 Sek. halten, zurück. Reps pro Seite.'],t:'Der Rumpf darf sich nicht mitdrehen. Hilft bei Zweikämpfen.'},
+ facepull:{q:'band',n:'Face Pulls mit Band',m:'hintere Schulter, Rotatoren',h:['Band auf Kopfhöhe befestigen.','Zum Gesicht ziehen, Ellbogen hoch und nach aussen.','Oben kurz halten.'],t:'Gegengewicht zu den vielen Liegestützen.'},
+ rope:{q:'rope',n:'Seilspringen',m:'Waden, Kreislauf, Koordination',h:['Locker auf den Fussballen springen.','Seil aus den Handgelenken drehen, nicht aus den Armen.'],t:'Top für schnelle Füsse.',e:'Ohne Seil im Rhythmus hüpfen',x:'Doppelte Durchschläge'},
+ pdips:{q:'bars',n:'Dips am Barren',m:'Trizeps, Brust, Schultern',h:['Gestützt an den Barren, Arme gestreckt.','Ellbogen nach hinten beugen, bis die Oberarme parallel sind.','Hochdrücken.'],t:'Oberkörper leicht nach vorne = mehr Brust.',e:'Dips am Stuhl',x:'Mit Rucksack'},
+ dbpress:{q:'db',n:'Schulterdrücken mit Kurzhanteln',m:'Schultern, Trizeps',h:['Stehend, Hanteln auf Schulterhöhe.','Gerade nach oben drücken, ohne Hohlkreuz.','Langsam zurück.'],t:'Bauch und Po fest.'},
+ dbrow:{q:'db',n:'Einarmiges Rudern mit Kurzhantel',m:'Latissimus, oberer Rücken',h:['Eine Hand und ein Knie auf Bank oder Stuhl.','Hantel zur Hüfte ziehen, Ellbogen nah am Körper.','Langsam ablassen. Reps pro Seite.'],t:'Rücken gerade, nicht drehen.'},
+ dbrdl:{q:'db',n:'Rumänisches Kreuzheben mit Kurzhanteln',m:'Oberschenkelrückseite, Gesäss, unterer Rücken',h:['Hanteln vor den Oberschenkeln, Knie leicht gebeugt.','Hüfte nach hinten schieben, Hanteln nah an den Beinen nach unten.','Mit dem Gesäss nach vorne zurück in den Stand.'],t:'Rücken bleibt gerade. Dehnung hinten spüren.'},
+ goblet:{q:'w',n:'Goblet Squats',m:'Oberschenkel, Gesäss, Core',h:['Kurzhantel oder Kettlebell vor der Brust halten.','Tief in die Hocke, Ellbogen zwischen die Knie.','Hochdrücken.'],t:'Brust bleibt oben.'},
+ kbswing:{q:'kb',n:'Kettlebell Swings',m:'Gesäss, Oberschenkelrückseite, Explosivkraft',h:['Füsse schulterbreit, Kettlebell mit beiden Händen.','Hüfte nach hinten, Kettlebell zwischen die Beine schwingen.','Explosiv die Hüfte nach vorne strecken, Kettlebell bis Brusthöhe.'],t:'Die Kraft kommt aus der Hüfte, nicht aus den Armen.'},
  walk:{n:'Spaziergang',m:'Erholung, Kreislauf',h:['Locker gehen, an der frischen Luft.'],t:'Aktive Erholung hilft den Beinen nach dem Fussball.'},
  ball:{n:'Fussball-Training',m:'Ganzkörper',h:['Dein Team-Training.'],t:'Viel trinken und nach dem Training etwas mit Eiweiss essen.'},
  special:{n:'Spezialtraining',m:'Ganzkörper',h:['Dein Zusatztraining.'],t:'Heute kein Kraft-Hauptteil, gib dort alles.'}
 };
 const exName=id=>EX[id]?.n||id;
+const TIMED=new Set(['plank','sideplank','hollow','copen','hang','climber','rope']);
+const EXG={push:['push','pushwide','diamond','decline','pike','dips','pdips','dbpress'],pull:['pullup','chinup','negpull','inrow','dbrow','scap','hang','facepull'],legs:['squat','jumpsq','goblet','bulgar','revlunge','glute','dbrdl','nordic','calf','kbswing','monster','skater'],core:['plank','sideplank','hollow','deadbug','birddog','superman','shtap','pallof','kneeraise','legraise','copen','climber'],cond:['burpee','climber','skater','kbswing','rope','jumpsq','hampel'],warm:['hampel','rope','armkreis','pullapart','beinschw','monster','worldsg','katzekuh']};
+function hasGear(q){const c=tcfg()||{};return!q||(q==='w'?(c.db||c.kb):!!c[q])||(q==='band'&&c.band)}
+function exAlts(id){const g=Object.values(EXG).filter(a=>a.includes(id)).flat();return[...new Set(g)].filter(x=>x!==id&&hasGear(EX[x]?.q))}
 /* Belastungssteuerung: Deload, Spieltage, Erholung, letzte Anstrengung */
 function planWeek(ds){const c=tcfg();return c?Math.max(0,Math.floor(dayDiff(c.start,ds)/7)):0}
 const isDeload=ds=>planWeek(ds)%5===4;
 const isBall=ds=>{const L=tlog(ds);return!!L.special||TTYPE[pd(ds).getDay()]==='ball'};
-function rdyScore(r){if(!r||r.sl==null||r.so==null||r.en==null)return null;return({a:0,b:1,c:2,d:2})[r.sl]+(2-r.so)+r.en}
+const tmin=v=>{const[a,b]=String(v||'').split(':').map(Number);return a*60+(b||0)};
+function sleepH(r){if(!r||!r.bed||!r.wake)return null;let m=tmin(r.wake)-tmin(r.bed);if(m<=0)m+=1440;return m/60}
+const SQ=['Tief und fest','Gut','Unruhig','Schlecht'];
+function rdyScore(r){if(!r||r.so==null||r.en==null)return null;const h=sleepH(r);let sp;
+ if(h!=null){sp=(h>=7?2:h>=6?1:0)-(num(r.q)>=2?1:0)-(num(r.wk)>=3?1:0);sp=Math.max(0,Math.min(2,sp))}else if(r.sl!=null)sp=({a:0,b:1,c:2,d:2})[r.sl];else return null;
+ return sp+(2-r.so)+r.en}
 function loadMode(ds,ty){const why=[];let f=1,noJump=false;const L=tlog(ds);
  if(ty==='rest'||ty==='ball'||ty==='special')return{f:1,why,noJump};
  if(isDeload(ds)){f=Math.min(f,.6);why.push('Deload-Woche: weniger Sätze, Körper erholt sich')}
@@ -968,17 +990,25 @@ function workout(ds){
   special:{warm:[I('hampel',1,45,'s'),I('beinschw',1,10)],main:[I('special',1,0,'x')],cool:[I('sham',1,30,'s'),I('s9090',1,45,'s')]},
   rest:{warm:[],main:[I('s9090',1,60,'s'),I('worldsg',1,6),I('katzekuh',1,10),I('schest',1,45,'s'),I('sham',1,45,'s'),I('walk',1,20,'min')],cool:[]}};
  const lm=loadMode(ds,ty);
- if(c.band){const sw=(a,f,t)=>a&&a.forEach((x,i)=>{if(x.id===f)a[i]={...x,id:t}});
+ const sw=(a,f,t)=>a&&a.forEach((x,i)=>{if(x.id===f&&!(c.swap||{})[f])a[i]={...x,id:t}});
+ if(c.rope)sw(warm,'hampel','rope');
+ if(c.bars){sw(X.push.main,'dips','pdips')}
+ if(c.db){sw(X.push.main,'pike','dbpress');sw(X.pull.main,'inrow','dbrow');sw(X.legs.main,'glute','dbrdl')}
+ if(c.db||c.kb)sw(X.legs.main,'squat','goblet');
+ if(c.kb)sw(X.full.main,'burpee','kbswing');
+ if(c.band){
   if(ty==='push')sw(warm,'armkreis','pullapart');
   if(ty==='legs'){sw(warm,'beinschw','monster');sw(X.legs.fin,'deadbug','pallof')}
   if(ty==='pull')sw(X.pull.fin,'birddog','facepull')}
  const D=X[ty],sec=[['Aufwärmen',D.warm??warm],[D.circ?'Zirkel: 3 Runden':'Hauptteil',D.main],['Finisher',D.fin||[]],['Cool-down',D.cool||[]]].filter(s=>s[1].length);
  const items=[];sec.forEach(([n,a])=>a.forEach(x=>items.push({...x,sec:n,k:EX[x.id]?.k})));
+ const SWP=c.swap||{};items.forEach((x,i)=>{const to=SWP[x.id];if(to&&EX[to]&&hasGear(EX[to].q)){const y={...x,id:to,k:EX[to].k};if(TIMED.has(to)&&x.u!=='s'){y.u='s';y.r=30+5*Math.min(w,6)}else if(!TIMED.has(to)&&x.u==='s'){y.u=0;y.r=10+w}items[i]=y}});
  const hard=n=>n==='Hauptteil'||n==='Finisher'||/^Zirkel/.test(n),LJ={jumpsq:'squat',skater:'revlunge',burpee:'shtap'};
  const WT={squat:[20,12],bulgar:[14,8],glute:[16,10],revlunge:[16,10],calf:[20,12],push:[30,12],pullup:[10,5],chinup:[10,5]};
  items.forEach((x,i)=>{if(!hard(x.sec))return;let y={...x};
   if(lm.noJump&&LJ[y.id]){const nid=LJ[y.id];y.id=nid;y.k=EX[nid]?.k;if(nid==='shtap')y.r=Math.max(16,y.r*2)}
-  if(c.bag&&num(c.bagKg)>0&&WT[y.id]&&!y.u&&y.r>=WT[y.id][0]){y.wt=num(c.bagKg);y.r=WT[y.id][1]+Math.floor(w/2)}
+  const gw={dbpress:c.dbKg,dbrow:c.dbKg,dbrdl:c.dbKg,goblet:c.db?c.dbKg:c.kbKg,kbswing:c.kbKg}[y.id];if(num(gw)>0)y.wt=num(gw);
+  if(!y.wt&&c.bag&&num(c.bagKg)>0&&WT[y.id]&&!y.u&&y.r>=WT[y.id][0]){y.wt=num(c.bagKg);y.r=WT[y.id][1]+Math.floor(w/2)}
   if(!y.u){const ad=repAdj(y.id,ds);if(ad)y.r=Math.max(1,Math.round(y.r*ad.f)+ad.b)}
   if(y.s>1&&lm.f<1)y.s=Math.max(2,Math.round(y.s*lm.f));
   items[i]=y});
@@ -992,10 +1022,12 @@ function exInfo(id){const e=EX[id];if(!e)return;
  <h4>So geht es</h4><ol class="steps2">${e.h.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
  ${e.t?`<div class="tipbox"><b>Tipp:</b> ${esc(e.t)}</div>`:''}
  ${e.e||e.x?`<div class="split" style="margin-top:14px">${e.e?`<div style="background:var(--card2);border:0"><div class="mute">Zu schwer?</div><div style="font-weight:600">${esc(e.e)}</div></div>`:''}${e.x?`<div style="background:var(--card2);border:0"><div class="mute">Zu leicht?</div><div style="font-weight:600">${esc(e.x)}</div></div>`:''}</div>`:''}`;
+ const c=tcfg()||{},orig=Object.keys(c.swap||{}).find(k=>c.swap[k]===id),cur=new Set((workout(dk())?.items||[]).map(x=>x.id)),alts=exAlts(id).filter(a=>!cur.has(a));
+ if(alts.length||orig)$('#exBody').insertAdjacentHTML('beforeend',`<h4>Übung tauschen</h4><p class="mute" style="margin:0 0 10px">Gilt ab sofort für alle Trainings mit dieser Übung.</p><div class="pills">${orig?`<button class="pill on" data-swap="${orig}:">Zurück zu ${esc(exName(orig))}</button>`:''}${alts.map(a=>`<button class="pill" data-swap="${orig||id}:${a}">${esc(exName(a))}</button>`).join('')}</div>`);
  $('#exSheet').classList.add('on');sheetOn=true}
 function penalty(ds){const c=tcfg(),y=tlog(addDays(ds,-1));if(!c||!(y.screen>0))return 0;return Math.ceil(Math.max(0,y.screen-num(c.limit))/10)*num(c.rate||5)}
 function chalBase(ds){const c=tcfg();if(!c)return 0;return c.chal==='fix'?num(c.chalN):num(c.chalN)+Math.max(0,dayDiff(c.chalStart||c.start,ds))}
-const chalTarget=ds=>chalBase(ds)+penalty(ds);
+const chalTarget=ds=>chalBase(ds);
 const pushes=ds=>tlog(ds).reps.push||0;
 function chalStreak(){const c=tcfg();if(!c)return 0;let d=dk(),n=0;if(pushes(d)<chalTarget(d))d=addDays(d,-1);const st=c.chalStart||c.start;while(d>=st&&pushes(d)>=chalTarget(d)){n++;d=addDays(d,-1)}return n}
 function crea(){const c=tcfg();if(!c||!num(c.pack))return null;const days=tlogs().filter(l=>l.crea&&l.d>=c.packSince).length,left=Math.max(0,num(c.pack)-num(c.dose)*days);
@@ -1005,12 +1037,20 @@ function tXP(){return sum(tlogs(),l=>(l.done?30:0)+(l.crea?2:0)+Math.floor(sum(O
 function saveLog(L){put({...L,reps:{...(L.reps||{})},sets:{...(L.sets||{})},res:{...(L.res||{})},rdy:{...(L.rdy||{})}})}
 function addReps(k,n,ds=dk()){const L=tlog(ds);const r={...(L.reps||{})};r[k]=Math.max(0,(r[k]||0)+n);saveLog({...L,reps:r})}
 
-const RD={sl:[['a','< 6 Std.'],['b','6–7 Std.'],['c','7–8 Std.'],['d','8+ Std.']],so:[[0,'Keiner'],[1,'Leicht'],[2,'Stark']],en:[[0,'Müde'],[1,'Okay'],[2,'Top']]};
-const RDN={sl:'Schlaf',so:'Muskelkater',en:'Energie'};
-function rdyCard(L){const r=L.rdy||{},sc=rdyScore(r);
+const RD={so:[[0,'Keiner'],[1,'Leicht'],[2,'Stark']],en:[[0,'Müde'],[1,'Okay'],[2,'Top']]};
+const RDN={so:'Muskelkater',en:'Energie'};
+const hmH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':'')};
+function rdyCard(L){const r=L.rdy||{},sc=rdyScore(r),h=sleepH(r);
  if(sc!=null&&!L.rdyEdit){const lv=sc>=4?['Bereit','var(--mint)','Volle Belastung.']:sc>=2?['Mittel','var(--gold)','Etwas weniger Sätze.']:['Tief','var(--co)','Heute locker, keine Sprünge.'];
-  return`<div class="card" style="margin-top:14px"><div class="row"><div class="rdot" style="background:${lv[1]}"></div><div class="grow"><div style="font-weight:600">Erholung: ${lv[0]}</div><div class="mute">${L.rdyOk&&sc<4?'Du trainierst trotzdem normal.':lv[2]}</div></div></div><div class="row" style="margin-top:8px;gap:18px;padding-left:26px">${sc<4?`<button class="ghost" style="padding:0" data-rdok="1">${L.rdyOk?'Doch anpassen':'Trotzdem normal trainieren'}</button>`:''}<button class="ghost" style="padding:0" data-rdedit="1">Ändern</button></div></div>`}
- return`<h2>Erholungs-Check <small>dauert 5 Sekunden</small></h2><div class="card">${Object.keys(RD).map(k=>`<div class="mute" style="margin:${k==='sl'?0:12}px 0 6px">${RDN[k]}</div><div class="pills">${RD[k].map(([v,t])=>`<button class="pill ${r[k]===v?'on':''}" data-rd="${k}:${v}">${t}</button>`).join('')}</div>`).join('')}</div>`}
+  return`<div class="card" style="margin-top:14px"><div class="row"><div class="rdot" style="background:${lv[1]}"></div><div class="grow"><div style="font-weight:600">Erholung: ${lv[0]}</div><div class="mute">${h!=null?`Schlaf ${hmH(h)} · ${SQ[num(r.q)]}${num(r.wk)?` · ${r.wk>=3?'3+':r.wk}× wach`:''}<br>`:''}${L.rdyOk&&sc<4?'Du trainierst trotzdem normal.':lv[2]}</div></div></div><div class="row" style="margin-top:8px;gap:18px;padding-left:26px">${sc<4?`<button class="ghost" style="padding:0" data-rdok="1">${L.rdyOk?'Doch anpassen':'Trotzdem normal trainieren'}</button>`:''}<button class="ghost" style="padding:0" data-rdedit="1">Ändern</button></div></div>`}
+ const y=lastSleep(L.d)||{};const ch=(n,v,t,on)=>`<input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${on?'checked':''}><label for="${n}-${v}">${t}</label>`;
+ return`<h2>Schlaf & Erholung <small>jeden Morgen kurz</small></h2><div class="card"><form id="rdForm">
+  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="rdBed" style="margin-top:0">Ins Bett</label><input type="time" id="rdBed" value="${r.bed||y.bed||'23:00'}"></div><div style="background:none;border:0;padding:0"><label for="rdWake" style="margin-top:0">Aufgestanden</label><input type="time" id="rdWake" value="${r.wake||y.wake||'07:00'}"></div></div>
+  <label>Wie hast du geschlafen?</label><div class="chips sm">${SQ.map((t,k)=>ch('rdQ',k,t,num(r.q??1)===k)).join('')}</div>
+  <label>Nachts aufgewacht</label><div class="chips sm">${[[0,'Nie'],[1,'1×'],[2,'2×'],[3,'3× oder mehr']].map(([v,t])=>ch('rdWk',v,t,num(r.wk??0)===v)).join('')}</div>
+  ${Object.keys(RD).map(k=>`<label>${RDN[k]}</label><div class="chips sm">${RD[k].map(([v,t])=>ch('rd'+k,v,t,r[k]===v)).join('')}</div>`).join('')}
+  <button class="btn wide" type="submit">Speichern</button></form></div>`}
+function lastSleep(ds){let b=null;for(const l of tlogs()){if(l.d<ds&&l.rdy?.bed&&(!b||l.d>b.d))b=l}return b?.rdy}
 function actRow(L,x,i){const a=L.res?.[x.id]?.a??x.r;return`<div class="actrow"><span class="mute grow">Pro Satz geschafft</span><button class="tset sm" data-act="${i}:-1" aria-label="weniger">−</button><b class="num ${a<x.r?'lo':a>x.r?'hi':''}">${a}</b><button class="tset sm" data-act="${i}:1" aria-label="mehr">+</button></div>`}
 const rpeTxt=v=>v<=4?'Sehr locker. Nächstes Mal gibt es eine Wiederholung mehr.':v<=6?'Locker. Die App steigert dich etwas schneller.':v<=8?'Genau richtig. So soll Training sein.':'Sehr hart. Wenn das öfter passiert, nimmt die App etwas raus.';
 function vTraining(){
@@ -1032,11 +1072,8 @@ function vTraining(){
  <h2>Liegestütz-Challenge <small>${chalStreak()} ${chalStreak()===1?'Tag':'Tage'} in Folge</small></h2>
  <div class="card"><div class="row"><div class="grow"><div class="mute">Heute</div><div class="num" style="font-size:36px;margin-top:4px"><span style="color:${pu>=tg?'var(--mint)':'var(--ink)'}">${pu}</span> <span class="mute" style="font-size:20px">/ ${tg}</span></div></div>${pu>=tg?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Geschafft</span>':''}</div>
   <div class="bar" style="--c:var(--co);height:12px"><i style="width:${Math.min(100,pu/Math.max(1,tg)*100)}%"></i></div>
-  <div class="mute" style="margin-top:8px">${c.chal==='fix'?`Jeden Tag ${num(c.chalN)}`:`Leiter: Tag ${dayDiff(c.chalStart||c.start,d)+1}, jeden Tag einer mehr`}${pen?` · inkl. <b style="color:var(--co)">${pen} Strafe</b> für ${hm(y.screen)} Handy gestern`:''}</div>
+  <div class="mute" style="margin-top:8px">${c.chal==='fix'?`Jeden Tag ${num(c.chalN)}`:`Leiter: Tag ${dayDiff(c.chalStart||c.start,d)+1}, jeden Tag einer mehr`}</div>
   <div class="chips" style="margin-top:12px">${[5,10,20,25].map(n=>`<button class="btn alt" data-addp="${n}" style="min-height:44px;padding:0 16px">+${n}</button>`).join('')}<button class="btn alt" data-addp="-5" style="min-height:44px;padding:0 14px">−5</button></div></div>
- <h2>Handyzeit</h2>
- <div class="card"><form id="scForm"><label for="scIn" style="margin-top:0">Bildschirmzeit gestern (z. B. 2:30 oder 150)</label><div class="row"><input id="scIn" inputmode="numeric" placeholder="Std:Min" value="${y.screen?hm(y.screen,1):''}"><button class="btn" type="submit">OK</button></div></form>
-  <p class="mute" style="margin:8px 0 0">Findest du unter Einstellungen → Bildschirmzeit. Limit ${hm(num(c.limit))}, pro 10 Min. darüber ${num(c.rate||5)} Liegestütze extra.${y.screen?` Gestern: ${hm(y.screen)} → ${pen?'+'+pen+' Liegestütze heute':'im Limit, keine Strafe'}.`:''}</p></div>
  ${cr?`<h2>Kreatin <small>${creaStreak()} ${creaStreak()===1?'Tag':'Tage'} in Folge</small></h2>
  <div class="card"><button class="btn wide ${L.crea?'':'alt'}" id="tCrea" style="margin-top:0;${L.crea?'background:linear-gradient(135deg,#0e9f62,#2fdc8f)':''}">${L.crea?'✓ Heute genommen ('+num(c.dose)+' g)':'Heute genommen? Antippen'}</button>
   <div class="row" style="margin-top:14px"><div class="grow"><div class="mute">Noch in der Dose</div><div class="num" style="font-size:24px">${Math.round(cr.left)} g</div></div><div style="text-align:right"><div class="mute">Reicht noch</div><div class="num" style="font-size:24px;color:${cr.dl<=14?'var(--co)':'var(--ink)'}">${cr.dl} Tage</div></div></div>
@@ -1048,16 +1085,18 @@ const hm=(m,raw)=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return ra
 const parseHM=v=>{v=String(v).trim();if(v.includes(':')){const[a,b]=v.split(':');return num(a)*60+num(b)}if(/h/i.test(v)){const m=v.match(/(\d+)\s*h\D*(\d+)?/i);return m?num(m[1])*60+num(m[2]||0):num(v)}return num(v)};
 function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
  return`${ed?'':`<div class="hero thero" style="margin-top:12px"><div style="position:relative"><div class="lab">Neu: Training</div><div class="big num" style="font-size:clamp(32px,10vw,46px)">Dein Plan.<br>Jeden Tag.</div><p class="sub">Mach einen kurzen Test, dann erstellt Spartopf deinen Trainingsplan rund um dein Fussball-Training. Er wird jede Woche ein bisschen schwerer.</p></div></div>`}
- <div class="card"><h3>${ed?'Einstellungen':'Los geht es'}</h3><form id="tsForm">
+ <div class="card"><h3>${ed?'Plan anpassen':'Los geht es'}</h3><form id="tsForm">
  ${ed?'':`<label for="tsPush">Wie viele Liegestütze schaffst du am Stück?</label><input id="tsPush" inputmode="numeric" placeholder="z. B. 25">
  <label for="tsPull">Wie viele Pull-ups schaffst du am Stück? (0 ist okay)</label><input id="tsPull" inputmode="numeric" placeholder="z. B. 5">`}
  <label>Liegestütz-Challenge</label><div class="chips"><input type="radio" name="tsChal" id="tsc-l" value="leiter" ${c.chal!=='fix'?'checked':''}><label for="tsc-l">Leiter: jeden Tag +1</label><input type="radio" name="tsChal" id="tsc-f" value="fix" ${c.chal==='fix'?'checked':''}><label for="tsc-f">Jeden Tag gleich viele</label></div>
  <label for="tsN">Start (Liegestütze pro Tag)</label><input id="tsN" inputmode="numeric" value="${c.chalN??20}">
- <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsLim">Handy-Limit pro Tag (Min.)</label><input id="tsLim" inputmode="numeric" value="${c.limit??120}"></div><div style="background:none;border:0;padding:0"><label for="tsRate">Strafe pro 10 Min. drüber</label><input id="tsRate" inputmode="numeric" value="${c.rate??5}"></div></div>
- <h3 style="margin-top:22px">Ausrüstung</h3><div class="mute" style="margin:2px 0 10px">Die Klimmzugstange ist schon eingeplant.</div>
- <div class="chips"><input type="checkbox" id="tsBag" ${c.bag?'checked':''}><label for="tsBag">Rucksack mit Gewicht</label><input type="checkbox" id="tsBand" ${c.band?'checked':''}><label for="tsBand">Widerstandsband</label></div>
- <label for="tsKg">Gewicht im Rucksack (kg)</label><input id="tsKg" inputmode="decimal" value="${c.bagKg||''}" placeholder="z. B. 8 (Bücher, Wasserflaschen)">
- <p class="mute" style="margin:8px 0 0">Wenn eine Übung zu leicht wird (z. B. über 20 Kniebeugen), macht die App daraus die schwerere Version mit Rucksack. Mit Band kommen Pull-Aparts, Face Pulls, Monster Walks und Pallof Press dazu.</p>
+ ${ed?`<h3 style="margin-top:22px">Wochenplan</h3><div class="mute" style="margin:2px 0 10px">Was machst du an welchem Tag?</div>
+ <div class="wkgrid">${[1,2,3,4,5,6,0].map(dn=>`<label for="tsW${dn}">${WDL[dn].slice(0,2)}</label><select id="tsW${dn}">${TOPT.map(([v,n])=>`<option value="${v}" ${TTYPE[dn]===v?'selected':''}>${n}</option>`).join('')}</select>`).join('')}</div>`:''}
+ <h3 style="margin-top:22px">Ausrüstung</h3><div class="mute" style="margin:2px 0 10px">Die Klimmzugstange ist schon eingeplant. Wähle, was du sonst noch hast.</div>
+ <div class="chips">${[['bag','Rucksack mit Gewicht'],['band','Widerstandsband'],['db','Kurzhanteln'],['kb','Kettlebell'],['rope','Springseil'],['bars','Dip-Barren']].map(([k,n])=>`<input type="checkbox" id="tsG-${k}" ${c[k]?'checked':''}><label for="tsG-${k}">${n}</label>`).join('')}</div>
+ <div class="split" style="margin-top:4px"><div style="background:none;border:0;padding:0"><label for="tsKg">Rucksack kg</label><input id="tsKg" inputmode="decimal" value="${c.bagKg||''}" placeholder="z. B. 8"></div><div style="background:none;border:0;padding:0"><label for="tsDbKg">Kurzhantel kg (je)</label><input id="tsDbKg" inputmode="decimal" value="${c.dbKg||''}" placeholder="z. B. 10"></div></div>
+ <label for="tsKbKg">Kettlebell kg</label><input id="tsKbKg" inputmode="decimal" value="${c.kbKg||''}" placeholder="z. B. 16">
+ <p class="mute" style="margin:8px 0 0">Die App baut deine Ausrüstung automatisch in den Plan ein. Mit Kurzhanteln gibt es zum Beispiel Goblet Squats, Rudern und Rumänisches Kreuzheben. Wird eine Übung zu leicht, kommt der Rucksack dazu. Einzelne Übungen tauschst du direkt in der Anleitung.</p>
  <h3 style="margin-top:22px">Kreatin</h3>
  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsDose">Gramm pro Tag</label><input id="tsDose" inputmode="decimal" value="${c.dose??3}"></div><div style="background:none;border:0;padding:0"><label for="tsPack">Dose in Gramm</label><input id="tsPack" inputmode="decimal" value="${c.pack??500}"></div></div>
  <label for="tsPrice">Preis der Dose CHF (optional)</label><input id="tsPrice" inputmode="decimal" value="${c.price||''}" placeholder="z. B. 29.90">
@@ -1072,13 +1111,13 @@ function vTplan(){
  <div class="card row"><div class="grow"><div style="font-weight:600">${isDeload(d)?'Diese Woche: Deload':'Nächste Deload-Woche'}</div><div class="mute">${isDeload(d)?'Rund 40 % weniger Sätze. So wird der Körper stärker statt müde.':`in ${4-planWeek(d)%5} ${4-planWeek(d)%5===1?'Woche':'Wochen'}. Jede 5. Woche ist leichter.`}</div></div></div>
  ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items,x=>x.s),dn=sum(W.items.map((x,j)=>Math.min(x.s,L.sets?.[j]||0)),v=>v);
   return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)} <span class="mute" style="font-weight:400">· ${esc(W.sub)}</span></div>${W.lm.why.filter(t=>!/^Erholung|^Zwei/.test(t)).map(t=>`<div class="lmtag">${esc(t.split(':')[0])}</div>`).join('')}<div class="mute">${W.items.filter(x=>x.sec!=='Aufwärmen'&&x.sec!=='Cool-down').map(x=>esc(exName(x.id))+(x.u==='x'?'':' '+(x.s>1?x.s+'×':'')+x.r+(x.u==='s'?'s':x.u==='min'?' Min.':''))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
- <p class="mute">Mittwoch und Freitag sind Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Die Übungen wechseln jede Woche zwischen Variante A und B, damit der Körper neue Reize bekommt. Nordic Curls und Copenhagen Plank stammen aus dem FIFA-11+-Programm und schützen vor typischen Fussballverletzungen. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
+ <p class="mute">${[1,2,3,4,5,6,0].filter(dn=>TTYPE[dn]==='ball').map(dn=>WDL[dn]).join(' und ')||'Kein Tag'} ${[1,2,3,4,5,6,0].filter(dn=>TTYPE[dn]==='ball').length>1?'sind':'ist'} Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Die Übungen wechseln jede Woche zwischen Variante A und B, damit der Körper neue Reize bekommt. Nordic Curls und Copenhagen Plank stammen aus dem FIFA-11+-Programm und schützen vor typischen Fussballverletzungen. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
  <p class="mute"><b>So passt sich der Plan an:</b> Am Tag vor dem Fussball gibt es weniger Sätze und keine Sprünge, am Tag danach werden die Beine geschont. Dein Erholungs-Check am Morgen und wie hart das letzte Training war, steuern die Sätze. Schaffst du bei einer Übung weniger Wiederholungen, wird das Ziel nächstes Mal angepasst. War es zu locker, gibt es eine mehr.</p>
  <h2>Neuer Max-Test <small>zuletzt ${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'short'})}: ${num(t.push)} / ${num(t.pull)}</small></h2>
  <div class="card"><form id="ttForm"><p class="mute" style="margin:0">Gut aufwärmen, dann so viele saubere Wiederholungen wie möglich am Stück.</p>
   <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="ttPush">Liegestütze</label><input id="ttPush" inputmode="numeric" placeholder="${num(t.push)}"></div><div style="background:none;border:0;padding:0"><label for="ttPull">Pull-ups</label><input id="ttPull" inputmode="numeric" placeholder="${num(t.pull)}"></div></div>
   <button class="btn wide" type="submit">Test speichern</button></form></div>
- <button class="btn alt wide" id="tsEdit">Einstellungen ändern</button>`
+ <button class="btn wide" id="tsEdit">Plan anpassen: Tage, Ausrüstung, Challenge</button>`
 }
 function vTstats(){
  const el=$('#v-tstats'),c=tcfg();if(!c){el.innerHTML='';return}
@@ -1087,11 +1126,21 @@ function vTstats(){
  const mx=Math.max(1,...ts.map(t=>Math.max(num(t.push),num(t.pull))));
  let best=0,run=0;for(let i=0,x=c.chalStart||c.start;x<=d&&i<3650;i++,x=addDays(x,1)){if(pushes(x)>=chalTarget(x)){run++;best=Math.max(best,run)}else if(x<d)run=0}
  const first=ts[0],last=ts[ts.length-1];
+ const sl=Array.from({length:14},(_,k)=>{const ds=addDays(d,k-13),r=tlog(ds).rdy;return{ds,h:sleepH(r),q:num(r?.q)}}),sv=sl.filter(x=>x.h!=null),s7=sv.filter(x=>x.ds>addDays(d,-7));
+ const avg=a=>a.length?sum(a,x=>x.h)/a.length:0,beds=ls.filter(l=>l.d>addDays(d,-14)&&l.rdy?.bed).map(l=>{let m=tmin(l.rdy.bed);if(m<720)m+=1440;return m});
+ const bedAvg=beds.length?sum(beds,v=>v)/beds.length:0,bedSd=beds.length>1?Math.sqrt(sum(beds,v=>(v-bedAvg)**2)/beds.length):0;
+ const QC=['var(--mint)','var(--a1)','var(--gold)','var(--co)'];
+ const sleepCard=sv.length?`<h2>Schlaf <small>letzte 14 Nächte</small></h2><div class="card">
+  <div class="split" style="margin-top:0"><div style="background:var(--card2);border:0"><div class="mute">Ø 7 Nächte</div><div class="num" style="font-size:24px;color:${avg(s7)>=7.5?'var(--mint)':avg(s7)>=6.5?'var(--ink)':'var(--co)'}">${s7.length?hmH(avg(s7)):'–'}</div></div><div style="background:var(--card2);border:0"><div class="mute">Ø ins Bett</div><div class="num" style="font-size:24px">${beds.length?String(Math.floor(bedAvg/60)%24).padStart(2,'0')+':'+String(Math.round(bedAvg%60)).padStart(2,'0'):'–'}</div></div></div>
+  <div class="slb">${sl.map(x=>`<i title="${x.h!=null?hmH(x.h):''}" style="height:${x.h!=null?Math.min(100,x.h/10*100):0}%;background:${x.h!=null?QC[x.q]:'transparent'}"></i>`).join('')}<b style="bottom:80%"><span>8 Std.</span></b></div><div class="sll">${sl.map(x=>`<span>${pd(x.ds).getDate()}</span>`).join('')}</div>
+  <div class="legend" style="margin-top:10px">${SQ.map((t,k)=>`<span style="--c:${QC[k]};background:var(--card2)">${t}</span>`).join('')}</div>
+  <div class="tipbox">${avg(s7)&&avg(s7)<7?'<b>Tipp:</b> Du schläfst unter 7 Stunden. Für Muskelaufbau und Fussball sind 8 bis 9 Stunden ideal. Versuch, 30 Min. früher ins Bett zu gehen.':bedSd>60?'<b>Tipp:</b> Deine Schlafenszeit schwankt stark. Regelmässige Zeiten (±30 Min.) verbessern die Erholung spürbar.':'<b>Stark:</b> Genug Schlaf und regelmässig. Genau so erholen sich die Muskeln am besten.'}</div></div>`:'';
  el.innerHTML=`<h2>Fortschritt</h2>
  <div class="card thero" style="color:#fff;border:0"><div class="mute" style="color:rgba(255,255,255,.8)">Seit dem ersten Test</div>
   <div class="split"><div><div class="mute" style="color:rgba(255,255,255,.8)">Liegestütze max.</div><div class="num" style="font-size:28px">${num(first?.push)} → ${num(last?.push)}</div></div><div><div class="mute" style="color:rgba(255,255,255,.8)">Pull-ups max.</div><div class="num" style="font-size:28px">${num(first?.pull)} → ${num(last?.pull)}</div></div></div></div>
  <div class="card"><h3>Max-Tests</h3><div class="hist" style="height:170px">${ts.slice(-8).map(t=>`<div><span style="display:flex;gap:3px;align-items:flex-end;height:100%;width:100%"><i style="height:${num(t.push)/mx*100}%;background:var(--co);opacity:1"></i><i style="height:${Math.max(2,num(t.pull)/mx*100)}%;opacity:1"></i></span>${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'numeric'})}</div>`).join('')}</div>
   <div class="legend" style="margin-top:10px"><span style="--c:var(--co);background:var(--card2)">Liegestütze</span><span style="--c:var(--a1);background:var(--card2)">Pull-ups</span></div></div>
+ ${sleepCard}
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
   ${[['Liegestütze diese Woche',week('push')],['Liegestütze total',all('push')],['Pull-ups total',all('pull')],['Kniebeugen total',all('squat')],['Trainings erledigt',ls.filter(l=>l.done).length],['Challenge-Rekord',best+' Tage'],['Kreatin in Folge',creaStreak()+' Tage'],['Training-XP',tXP()]].map(x=>`<div><div class="mute">${x[0]}</div><div class="num" style="font-size:24px">${typeof x[1]==='number'?x[1].toLocaleString('de-CH'):x[1]}</div></div>`).join('')}</div>`
 }
@@ -1123,6 +1172,7 @@ document.addEventListener('click',e=>{
   if(price>0&&cfg()){const p=cfg().pots.find(p=>/gesund|freizeit|sonst|divers|shopping/i.test(p.n))||cfg().pots[0];put({id:'e-'+uid(),k:'e',a:price,pot:p?.id||'',c:'gesundheit',n:'Kreatin',d:dk()})}
   toast(price>0?`Neue Dose: ${chf2(price)} als Ausgabe erfasst`:'Neue Dose gestartet');return}
  if(t.dataset.ex){exInfo(t.dataset.ex);return}
+ if(t.dataset.swap!=null){const[f,to]=t.dataset.swap.split(':'),c=tcfg(),sw={...(c.swap||{})};if(to)sw[f]=to;else delete sw[f];put({...c,swap:sw});$('#exSheet').classList.remove('on');sheetOn=false;render();toast(to?`Getauscht: ${exName(to)}`:'Original wiederhergestellt');return}
  if(t.id==='exClose'){$('#exSheet').classList.remove('on');sheetOn=false;render();return}
  if(t.id==='tsEdit'){tEdit=true;vTplan();return}
  if(t.id==='tsCancel'){tEdit=false;vTplan();return}
@@ -1132,12 +1182,17 @@ document.addEventListener('submit',e=>{
  if(f.id==='tsForm'){e.preventDefault();const ed=tcfg(),d=dk();
   const base={...(ed||{id:'tcfg',start:d,chalStart:d,packSince:d})};
   const chal=document.querySelector('input[name=tsChal]:checked')?.value||'leiter';
-  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value),bag:$('#tsBag').checked,band:$('#tsBand').checked,bagKg:num($('#tsKg').value)};
+  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num(base.limit)||120,rate:num(base.rate)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value),bag:$('#tsG-bag').checked,band:$('#tsG-band').checked,db:$('#tsG-db').checked,kb:$('#tsG-kb').checked,rope:$('#tsG-rope').checked,bars:$('#tsG-bars').checked,bagKg:num($('#tsKg').value),dbKg:num($('#tsDbKg').value),kbKg:num($('#tsKbKg').value)};
+  if($('#tsW1')){const wk={};[0,1,2,3,4,5,6].forEach(dn=>wk[dn]=$('#tsW'+dn).value);nc.week=wk}
   if(ed&&(ed.chal!==chal||num(ed.chalN)!==nc.chalN))nc.chalStart=d;
   if(!ed){const pu=num($('#tsPush').value),pl=num($('#tsPull').value);if(!(pu>0)){$('#tsPush').focus();toast('Gib deine Liegestütze ein');return}
    const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
    put({id:'tt-'+uid(),k:'tt',d,push:pu,pull:pl});for(let i=1;i<=tk;i++){const L=tlog(addDays(d,-i));put({...L,crea:true})}}
   document.activeElement.blur();tEdit=false;put(nc);if(!ed){confetti();toast('Dein Trainingsplan steht! +20 XP')}else toast('Einstellungen gespeichert');if(location.hash!=='#training'&&!ed)location.hash='training';return}
+ if(f.id==='rdForm'){e.preventDefault();const g=n=>document.querySelector(`input[name=${n}]:checked`)?.value;
+  if(g('rdso')==null||g('rden')==null){toast('Bitte noch Muskelkater und Energie antippen');return}
+  const L=tlog(dk());document.activeElement.blur();saveLog({...L,rdy:{bed:$('#rdBed').value,wake:$('#rdWake').value,q:+g('rdQ'),wk:+g('rdWk'),so:+g('rdso'),en:+g('rden')},rdyEdit:false});
+  const h=sleepH(tlog(dk()).rdy);toast(h!=null?`Schlaf gespeichert: ${hmH(h)}`:'Gespeichert');return}
  if(f.id==='ttForm'){e.preventDefault();const t=lastTest(),pu=num($('#ttPush').value)||num(t.push),pl=$('#ttPull').value===''?num(t.pull):num($('#ttPull').value);
   document.activeElement.blur();put({id:'tt-'+uid(),k:'tt',d:dk(),push:pu,pull:pl});const up=pu-num(t.push),up2=pl-num(t.pull);if(up>0||up2>0)confetti();
   toast(`Test gespeichert${up>0?' · +'+up+' Liegestütze':''}${up2>0?' · +'+up2+' Pull-ups':''} · Plan angepasst`);return}
