@@ -207,6 +207,12 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .restbar{position:fixed;left:12px;right:12px;bottom:calc(92px + max(12px,env(safe-area-inset-bottom)));max-width:520px;margin:0 auto;z-index:6;display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1b1f4a,#0d1030);color:#fff;border-radius:20px;padding:10px 12px 10px 18px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
 .restbar button{background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:0 14px;font-weight:600}
 .restbar #rbSkip{background:var(--co)}
+.lmtag{display:inline-block;margin:4px 6px 2px 0;font-size:12px;font-weight:700;color:var(--co);background:color-mix(in srgb,var(--co) 12%,transparent);border-radius:99px;padding:3px 9px}
+.lmbox{position:relative;margin-top:12px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600;display:grid;gap:4px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{min-height:40px;padding:0 11px;border-radius:99px;background:var(--card2);font-weight:600;font-size:14px;color:var(--ink)}.pill.on{background:var(--ink);color:var(--bg)}
+.rdot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 0%,transparent)}
+.actrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card2);border-radius:14px;padding:6px 6px 6px 14px}.actrow b{min-width:30px;text-align:center;font-size:20px}.actrow b.lo{color:var(--co)}.actrow b.hi{color:var(--mint)}.tset.sm{width:40px;height:40px;background:var(--card)}
+.rpe{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}.rpe button{height:44px;border-radius:12px;background:var(--card2);font-weight:700;font-family:var(--hd);color:var(--ink);font-size:15px}.rpe button.on{background:hsl(var(--h) 75% 45%);color:#fff}
 .tsec{font:700 13px Inter,sans-serif;color:var(--co);margin:16px 0 2px}.tsec:first-child{margin-top:0}
 .exn{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:4px 0;min-height:44px}
 .exname{font-weight:600}.exi{font-size:13px;color:var(--a1);font-weight:600}
@@ -913,11 +919,31 @@ const EX={
  sham:{n:'Dehnung Oberschenkelrückseite',m:'Oberschenkelrückseite',h:['Ein Bein gestreckt auf eine Erhöhung.','Mit geradem Rücken nach vorne lehnen.'],t:'Nicht wippen.'},
  squad:{n:'Dehnung Oberschenkel vorne',m:'Quadrizeps, Hüftbeuger',h:['Stehend, Fuss zum Gesäss ziehen.','Knie zeigen nach unten, Hüfte nach vorne.'],t:'Zeit pro Seite.'},
  slat:{n:'Latdehnung an der Stange',m:'Latissimus, Schultern',h:['Locker an der Stange hängen oder mit Händen am Türrahmen nach hinten lehnen.','Brustkorb sinken lassen.'],t:'Nach Pull-Training.'},
+ pullapart:{n:'Band Pull-Aparts',m:'hintere Schulter, oberer Rücken',h:['Band schulterbreit vor der Brust greifen, Arme gestreckt.','Band auseinanderziehen, bis es die Brust berührt.','Langsam zurück.'],t:'Hält die Schultern gesund, ideal vor Push-Training.'},
+ monster:{n:'Monster Walk mit Band',m:'seitliches Gesäss, Knie-Stabilität',h:['Band um die Beine knapp über den Knien.','Leicht in die Knie, kleine Schritte seitlich und diagonal.','Knie drücken immer nach aussen. Schritte pro Richtung.'],t:'Schützt die Knie bei Richtungswechseln.',e:'Band über den Knien, kleinere Schritte',x:'Band an den Fussgelenken'},
+ pallof:{n:'Pallof Press mit Band',m:'Core, Anti-Rotation',h:['Band seitlich auf Brusthöhe befestigen (Türklinke).','Seitlich stehen, Band vor der Brust halten.','Arme gerade nach vorne strecken, 2 Sek. halten, zurück. Reps pro Seite.'],t:'Der Rumpf darf sich nicht mitdrehen. Hilft bei Zweikämpfen.'},
+ facepull:{n:'Face Pulls mit Band',m:'hintere Schulter, Rotatoren',h:['Band auf Kopfhöhe befestigen.','Zum Gesicht ziehen, Ellbogen hoch und nach aussen.','Oben kurz halten.'],t:'Gegengewicht zu den vielen Liegestützen.'},
  walk:{n:'Spaziergang',m:'Erholung, Kreislauf',h:['Locker gehen, an der frischen Luft.'],t:'Aktive Erholung hilft den Beinen nach dem Fussball.'},
  ball:{n:'Fussball-Training',m:'Ganzkörper',h:['Dein Team-Training.'],t:'Viel trinken und nach dem Training etwas mit Eiweiss essen.'},
  special:{n:'Spezialtraining',m:'Ganzkörper',h:['Dein Zusatztraining.'],t:'Heute kein Kraft-Hauptteil, gib dort alles.'}
 };
 const exName=id=>EX[id]?.n||id;
+/* Belastungssteuerung: Deload, Spieltage, Erholung, letzte Anstrengung */
+function planWeek(ds){const c=tcfg();return c?Math.max(0,Math.floor(dayDiff(c.start,ds)/7)):0}
+const isDeload=ds=>planWeek(ds)%5===4;
+const isBall=ds=>{const L=tlog(ds);return!!L.special||TTYPE[pd(ds).getDay()]==='ball'};
+function rdyScore(r){if(!r||r.sl==null||r.so==null||r.en==null)return null;return({a:0,b:1,c:2,d:2})[r.sl]+(2-r.so)+r.en}
+function loadMode(ds,ty){const why=[];let f=1,noJump=false;const L=tlog(ds);
+ if(ty==='rest'||ty==='ball'||ty==='special')return{f:1,why,noJump};
+ if(isDeload(ds)){f=Math.min(f,.6);why.push('Deload-Woche: weniger Sätze, Körper erholt sich')}
+ if(isBall(addDays(ds,1))){f=Math.min(f,.85);const lg=ty==='legs'||ty==='full';if(lg)noJump=true;why.push(lg?'Morgen Fussball: weniger Sätze, keine Sprünge':'Morgen Fussball: etwas weniger Sätze')}
+ if(isBall(addDays(ds,-1))&&ty!=='pull'&&ty!=='push'){noJump=true;f=Math.min(f,.85);why.push('Gestern Fussball: Beine schonen, keine Sprünge')}
+ const sc=rdyScore(L.rdy);if(sc!=null&&!L.rdyOk){if(sc<=1){f=Math.min(f,.7);noJump=true;why.push('Erholung tief: heute locker')}else if(sc<=3){f=Math.min(f,.85);why.push('Erholung mittel: etwas weniger')}}
+ const y=tlog(addDays(ds,-1)),y2=tlog(addDays(ds,-2));if(num(y.rpe)>=9&&num(y2.rpe)>=9){f=Math.min(f,.85);why.push('Zwei sehr harte Tage: kurz durchatmen')}
+ return{f,why,noJump}}
+function repAdj(id,ds){let best=null;for(const l of tlogs()){if(l.d>=ds||!l.res?.[id])continue;if(!best||l.d>best.d)best=l}
+ if(!best)return null;const r=best.res[id],q=num(r.a)/Math.max(1,num(r.r));
+ if(q<1)return{f:Math.max(.7,q),b:0};if(num(best.rpe)&&num(best.rpe)<=6)return{f:1,b:1};return null}
 function workout(ds){
  const c=tcfg();if(!c)return null;
  const L=tlog(ds),ty=L.special?'special':TTYPE[pd(ds).getDay()];
@@ -941,12 +967,25 @@ function workout(ds){
   ball:{warm:[I('hampel',1,45,'s'),I('beinschw',1,10),I('glute',1,10)],main:[I('ball',1,0,'x')],cool:[I('sham',1,30,'s'),I('squad',1,30,'s')]},
   special:{warm:[I('hampel',1,45,'s'),I('beinschw',1,10)],main:[I('special',1,0,'x')],cool:[I('sham',1,30,'s'),I('s9090',1,45,'s')]},
   rest:{warm:[],main:[I('s9090',1,60,'s'),I('worldsg',1,6),I('katzekuh',1,10),I('schest',1,45,'s'),I('sham',1,45,'s'),I('walk',1,20,'min')],cool:[]}};
+ const lm=loadMode(ds,ty);
+ if(c.band){const sw=(a,f,t)=>a&&a.forEach((x,i)=>{if(x.id===f)a[i]={...x,id:t}});
+  if(ty==='push')sw(warm,'armkreis','pullapart');
+  if(ty==='legs'){sw(warm,'beinschw','monster');sw(X.legs.fin,'deadbug','pallof')}
+  if(ty==='pull')sw(X.pull.fin,'birddog','facepull')}
  const D=X[ty],sec=[['Aufwärmen',D.warm??warm],[D.circ?'Zirkel: 3 Runden':'Hauptteil',D.main],['Finisher',D.fin||[]],['Cool-down',D.cool||[]]].filter(s=>s[1].length);
  const items=[];sec.forEach(([n,a])=>a.forEach(x=>items.push({...x,sec:n,k:EX[x.id]?.k})));
+ const hard=n=>n==='Hauptteil'||n==='Finisher'||/^Zirkel/.test(n),LJ={jumpsq:'squat',skater:'revlunge',burpee:'shtap'};
+ const WT={squat:[20,12],bulgar:[14,8],glute:[16,10],revlunge:[16,10],calf:[20,12],push:[30,12],pullup:[10,5],chinup:[10,5]};
+ items.forEach((x,i)=>{if(!hard(x.sec))return;let y={...x};
+  if(lm.noJump&&LJ[y.id]){const nid=LJ[y.id];y.id=nid;y.k=EX[nid]?.k;if(nid==='shtap')y.r=Math.max(16,y.r*2)}
+  if(c.bag&&num(c.bagKg)>0&&WT[y.id]&&!y.u&&y.r>=WT[y.id][0]){y.wt=num(c.bagKg);y.r=WT[y.id][1]+Math.floor(w/2)}
+  if(!y.u){const ad=repAdj(y.id,ds);if(ad)y.r=Math.max(1,Math.round(y.r*ad.f)+ad.b)}
+  if(y.s>1&&lm.f<1)y.s=Math.max(2,Math.round(y.s*lm.f));
+  items[i]=y});
  const min=Math.round(sum(items,x=>x.u==='x'?0:x.s*((x.u==='s'?x.r:x.u==='min'?x.r*60:x.r*3)+(x.s>1?(x.rest||45):10)))/60);
- return{ty,name:TNAME[ty],sub:TSUB[ty],items,w:wk,B,min}
+ return{ty,name:TNAME[ty],sub:TSUB[ty],items,w:wk,B,min,lm}
 }
-const repTxt=x=>x.u==='x'?'abhaken, wenn erledigt':(x.s>1?`${x.s} × `:'')+`${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':/^\d+$/.test(x.r)?' Wdh.':''}`+(x.rest&&x.s>1?` · ${x.rest} Sek. Pause`:'');
+const repTxt=x=>x.u==='x'?'abhaken, wenn erledigt':(x.s>1?`${x.s} × `:'')+`${x.r}${x.u==='s'?' Sek.':x.u==='min'?' Min.':/^\d+$/.test(x.r)?' Wdh.':''}`+(x.wt?` mit ${x.wt} kg`:'')+(x.rest&&x.s>1?` · ${x.rest} Sek. Pause`:'');
 function exInfo(id){const e=EX[id];if(!e)return;
  $('#exBody').innerHTML=`<div class="row"><h3 class="grow">${esc(e.n)}</h3><button type="button" class="ghost" id="exClose">Schliessen</button></div>
  <div class="tag nt" style="background:var(--card2);margin-top:8px">${esc(e.m)}</div>
@@ -963,9 +1002,17 @@ function crea(){const c=tcfg();if(!c||!num(c.pack))return null;const days=tlogs(
  return{days,left,dl:Math.floor(left/Math.max(.1,num(c.dose))),perDay:num(c.price)?num(c.price)/(num(c.pack)/Math.max(.1,num(c.dose))):0}}
 function creaStreak(){let d=dk(),n=0;if(!tlog(d).crea)d=addDays(d,-1);while(tlog(d).crea&&n<3650){n++;d=addDays(d,-1)}return n}
 function tXP(){return sum(tlogs(),l=>(l.done?30:0)+(l.crea?2:0)+Math.floor(sum(Object.values(l.reps||{}),v=>v)/10)+(chalBase(l.d)>0&&(l.reps?.push||0)>=chalTarget(l.d)?10:0))+tests().length*20}
-function saveLog(L){put({...L,reps:{...(L.reps||{})},sets:{...(L.sets||{})}})}
+function saveLog(L){put({...L,reps:{...(L.reps||{})},sets:{...(L.sets||{})},res:{...(L.res||{})},rdy:{...(L.rdy||{})}})}
 function addReps(k,n,ds=dk()){const L=tlog(ds);const r={...(L.reps||{})};r[k]=Math.max(0,(r[k]||0)+n);saveLog({...L,reps:r})}
 
+const RD={sl:[['a','< 6 Std.'],['b','6–7 Std.'],['c','7–8 Std.'],['d','8+ Std.']],so:[[0,'Keiner'],[1,'Leicht'],[2,'Stark']],en:[[0,'Müde'],[1,'Okay'],[2,'Top']]};
+const RDN={sl:'Schlaf',so:'Muskelkater',en:'Energie'};
+function rdyCard(L){const r=L.rdy||{},sc=rdyScore(r);
+ if(sc!=null&&!L.rdyEdit){const lv=sc>=4?['Bereit','var(--mint)','Volle Belastung.']:sc>=2?['Mittel','var(--gold)','Etwas weniger Sätze.']:['Tief','var(--co)','Heute locker, keine Sprünge.'];
+  return`<div class="card" style="margin-top:14px"><div class="row"><div class="rdot" style="background:${lv[1]}"></div><div class="grow"><div style="font-weight:600">Erholung: ${lv[0]}</div><div class="mute">${L.rdyOk&&sc<4?'Du trainierst trotzdem normal.':lv[2]}</div></div></div><div class="row" style="margin-top:8px;gap:18px;padding-left:26px">${sc<4?`<button class="ghost" style="padding:0" data-rdok="1">${L.rdyOk?'Doch anpassen':'Trotzdem normal trainieren'}</button>`:''}<button class="ghost" style="padding:0" data-rdedit="1">Ändern</button></div></div>`}
+ return`<h2>Erholungs-Check <small>dauert 5 Sekunden</small></h2><div class="card">${Object.keys(RD).map(k=>`<div class="mute" style="margin:${k==='sl'?0:12}px 0 6px">${RDN[k]}</div><div class="pills">${RD[k].map(([v,t])=>`<button class="pill ${r[k]===v?'on':''}" data-rd="${k}:${v}">${t}</button>`).join('')}</div>`).join('')}</div>`}
+function actRow(L,x,i){const a=L.res?.[x.id]?.a??x.r;return`<div class="actrow"><span class="mute grow">Pro Satz geschafft</span><button class="tset sm" data-act="${i}:-1" aria-label="weniger">−</button><b class="num ${a<x.r?'lo':a>x.r?'hi':''}">${a}</b><button class="tset sm" data-act="${i}:1" aria-label="mehr">+</button></div>`}
+const rpeTxt=v=>v<=4?'Sehr locker. Nächstes Mal gibt es eine Wiederholung mehr.':v<=6?'Locker. Die App steigert dich etwas schneller.':v<=8?'Genau richtig. So soll Training sein.':'Sehr hart. Wenn das öfter passiert, nimmt die App etwas raus.';
 function vTraining(){
  const el=$('#v-training'),c=tcfg();
  if(!c){el.innerHTML=tSetup();return}
@@ -974,10 +1021,13 @@ function vTraining(){
  el.innerHTML=`
  <div class="hero thero"><div class="hgrid"><div><div class="lab">${WDL[pd(d).getDay()]} · Woche ${W.w+1}</div><div class="big num" style="font-size:clamp(32px,9vw,44px)">${esc(W.name)}</div><div class="sub" style="font-weight:600">${esc(W.sub)}</div><div class="sub">${done>=tot?'Heute erledigt. Stark!':`${tot-done} ${tot-done===1?'Satz':'Sätze'} offen`}${W.min?` · ca. ${W.min} Min.`:''} · Variante ${W.B?'B':'A'}</div></div>
   <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.2)"/><circle cx="60" cy="60" r="50" stroke="#fff" stroke-dasharray="314.2" stroke-dashoffset="${(314.2*(1-done/Math.max(1,tot))).toFixed(1)}" style="transition:stroke-dashoffset 1s"/></svg><div class="c"><div><b>${done}/${tot}</b>Sätze</div></div></div></div>
+  ${W.lm.why.length?`<div class="lmbox">${W.lm.why.map(t=>`<div>↓ ${esc(t)}</div>`).join('')}</div>`:''}
   <div class="row" style="margin-top:14px;position:relative;"><button class="btn" id="tSpecial" style="min-height:44px;background:rgba(255,255,255,.18);box-shadow:none">${L.special?'Doch normales Training':'Heute Spezialtraining'}</button></div></div>
  ${W.w>=2?`<div class="card row" style="margin-top:14px"><div class="grow"><h3>Zeit für einen neuen Test</h3><div class="mute">Seit ${W.w} Wochen gleicher Max-Test. Teste neu, dann passt sich dein Plan an.</div></div><a class="btn" href="#tplan" style="display:grid;place-items:center;text-decoration:none">Testen</a></div>`:''}
+ ${rdyCard(L)}
  <h2>Training heute <small>Übung antippen für Anleitung</small></h2>
- <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0),hd=i===0||W.items[i-1].sec!==x.sec;return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex ${n>=x.s?'ok':''}"><button class="grow exn" data-ex="${x.id}"><span class="exname">${esc(exName(x.id))}</span><span class="mute">${repTxt(x)}</span><span class="exi">Anleitung ›</span></button><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(exName(x.id))}">${j<n?'✓':x.s===1?'✓':j+1}</button>`).join('')}</div></div>`}).join('')}</div>
+ <div class="card">${W.items.map((x,i)=>{const n=Math.min(x.s,L.sets?.[i]||0),hd=i===0||W.items[i-1].sec!==x.sec;return`${hd?`<div class="tsec">${esc(x.sec)}</div>`:''}<div class="tex ${n>=x.s?'ok':''}"><button class="grow exn" data-ex="${x.id}"><span class="exname">${esc(exName(x.id))}</span><span class="mute">${repTxt(x)}</span><span class="exi">Anleitung ›</span></button><div class="tsets">${Array.from({length:x.s},(_,j)=>`<button class="tset ${j<n?'on':''}" data-ts="${i}:${j}" aria-label="Satz ${j+1} ${esc(exName(x.id))}">${j<n?'✓':x.s===1?'✓':j+1}</button>`).join('')}</div>${n>=x.s&&!x.u&&x.r>0&&x.sec!=='Aufwärmen'&&x.sec!=='Cool-down'?actRow(L,x,i):''}</div>`}).join('')}</div>
+ ${done>0&&W.ty!=='rest'?`<h2>Wie hart war es? <small>1 = locker, 10 = am Limit</small></h2><div class="card"><div class="rpe">${Array.from({length:10},(_,k)=>`<button class="${num(L.rpe)===k+1?'on':''}" data-rpe="${k+1}" style="--h:${120-k*12}">${k+1}</button>`).join('')}</div><div class="mute" style="margin-top:10px">${L.rpe?rpeTxt(num(L.rpe)):'Die App nutzt das für die nächsten Trainings.'}</div></div>`:''}
 
  <h2>Liegestütz-Challenge <small>${chalStreak()} ${chalStreak()===1?'Tag':'Tage'} in Folge</small></h2>
  <div class="card"><div class="row"><div class="grow"><div class="mute">Heute</div><div class="num" style="font-size:36px;margin-top:4px"><span style="color:${pu>=tg?'var(--mint)':'var(--ink)'}">${pu}</span> <span class="mute" style="font-size:20px">/ ${tg}</span></div></div>${pu>=tg?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Geschafft</span>':''}</div>
@@ -1004,6 +1054,10 @@ function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
  <label>Liegestütz-Challenge</label><div class="chips"><input type="radio" name="tsChal" id="tsc-l" value="leiter" ${c.chal!=='fix'?'checked':''}><label for="tsc-l">Leiter: jeden Tag +1</label><input type="radio" name="tsChal" id="tsc-f" value="fix" ${c.chal==='fix'?'checked':''}><label for="tsc-f">Jeden Tag gleich viele</label></div>
  <label for="tsN">Start (Liegestütze pro Tag)</label><input id="tsN" inputmode="numeric" value="${c.chalN??20}">
  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsLim">Handy-Limit pro Tag (Min.)</label><input id="tsLim" inputmode="numeric" value="${c.limit??120}"></div><div style="background:none;border:0;padding:0"><label for="tsRate">Strafe pro 10 Min. drüber</label><input id="tsRate" inputmode="numeric" value="${c.rate??5}"></div></div>
+ <h3 style="margin-top:22px">Ausrüstung</h3><div class="mute" style="margin:2px 0 10px">Die Klimmzugstange ist schon eingeplant.</div>
+ <div class="chips"><input type="checkbox" id="tsBag" ${c.bag?'checked':''}><label for="tsBag">Rucksack mit Gewicht</label><input type="checkbox" id="tsBand" ${c.band?'checked':''}><label for="tsBand">Widerstandsband</label></div>
+ <label for="tsKg">Gewicht im Rucksack (kg)</label><input id="tsKg" inputmode="decimal" value="${c.bagKg||''}" placeholder="z. B. 8 (Bücher, Wasserflaschen)">
+ <p class="mute" style="margin:8px 0 0">Wenn eine Übung zu leicht wird (z. B. über 20 Kniebeugen), macht die App daraus die schwerere Version mit Rucksack. Mit Band kommen Pull-Aparts, Face Pulls, Monster Walks und Pallof Press dazu.</p>
  <h3 style="margin-top:22px">Kreatin</h3>
  <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="tsDose">Gramm pro Tag</label><input id="tsDose" inputmode="decimal" value="${c.dose??3}"></div><div style="background:none;border:0;padding:0"><label for="tsPack">Dose in Gramm</label><input id="tsPack" inputmode="decimal" value="${c.pack??500}"></div></div>
  <label for="tsPrice">Preis der Dose CHF (optional)</label><input id="tsPrice" inputmode="decimal" value="${c.price||''}" placeholder="z. B. 29.90">
@@ -1015,9 +1069,11 @@ function vTplan(){
  if(tEdit){el.innerHTML=tSetup(c);return}
  const d=dk(),start=addDays(d,-((pd(d).getDay()+6)%7)),t=lastTest();
  el.innerHTML=`<h2>Deine Woche <small>Woche ${tweek(d)+1} seit dem letzten Test</small></h2>
+ <div class="card row"><div class="grow"><div style="font-weight:600">${isDeload(d)?'Diese Woche: Deload':'Nächste Deload-Woche'}</div><div class="mute">${isDeload(d)?'Rund 40 % weniger Sätze. So wird der Körper stärker statt müde.':`in ${4-planWeek(d)%5} ${4-planWeek(d)%5===1?'Woche':'Wochen'}. Jede 5. Woche ist leichter.`}</div></div></div>
  ${Array.from({length:7},(_,i)=>{const ds=addDays(start,i),W=workout(ds),L=tlog(ds),tot=sum(W.items,x=>x.s),dn=sum(W.items.map((x,j)=>Math.min(x.s,L.sets?.[j]||0)),v=>v);
-  return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)} <span class="mute" style="font-weight:400">· ${esc(W.sub)}</span></div><div class="mute">${W.items.filter(x=>x.sec!=='Aufwärmen'&&x.sec!=='Cool-down').map(x=>esc(exName(x.id))+(x.u==='x'?'':' '+(x.s>1?x.s+'×':'')+x.r+(x.u==='s'?'s':x.u==='min'?' Min.':''))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
+  return`<div class="card tday ${ds===d?'today':''}"><div class="row"><div class="tdn">${WDL[pd(ds).getDay()].slice(0,2)}</div><div class="grow"><div style="font-weight:600">${esc(W.name)} <span class="mute" style="font-weight:400">· ${esc(W.sub)}</span></div>${W.lm.why.filter(t=>!/^Erholung|^Zwei/.test(t)).map(t=>`<div class="lmtag">${esc(t.split(':')[0])}</div>`).join('')}<div class="mute">${W.items.filter(x=>x.sec!=='Aufwärmen'&&x.sec!=='Cool-down').map(x=>esc(exName(x.id))+(x.u==='x'?'':' '+(x.s>1?x.s+'×':'')+x.r+(x.u==='s'?'s':x.u==='min'?' Min.':''))).join(' · ')}</div></div>${dn>=tot&&ds<=d?'<b style="color:var(--mint)">✓</b>':''}</div></div>`}).join('')}
  <p class="mute">Mittwoch und Freitag sind Fussball. Vor einem Fussballtag gibt es kein schweres Beintraining. Die Übungen wechseln jede Woche zwischen Variante A und B, damit der Körper neue Reize bekommt. Nordic Curls und Copenhagen Plank stammen aus dem FIFA-11+-Programm und schützen vor typischen Fussballverletzungen. Wenn ein Spezialtraining dazukommt, tippst du auf der Heute-Seite auf „Heute Spezialtraining“.</p>
+ <p class="mute"><b>So passt sich der Plan an:</b> Am Tag vor dem Fussball gibt es weniger Sätze und keine Sprünge, am Tag danach werden die Beine geschont. Dein Erholungs-Check am Morgen und wie hart das letzte Training war, steuern die Sätze. Schaffst du bei einer Übung weniger Wiederholungen, wird das Ziel nächstes Mal angepasst. War es zu locker, gibt es eine mehr.</p>
  <h2>Neuer Max-Test <small>zuletzt ${pd(t.d).toLocaleDateString('de-CH',{day:'numeric',month:'short'})}: ${num(t.push)} / ${num(t.pull)}</small></h2>
  <div class="card"><form id="ttForm"><p class="mute" style="margin:0">Gut aufwärmen, dann so viele saubere Wiederholungen wie möglich am Stück.</p>
   <div class="split" style="margin-top:0"><div style="background:none;border:0;padding:0"><label for="ttPush">Liegestütze</label><input id="ttPush" inputmode="numeric" placeholder="${num(t.push)}"></div><div style="background:none;border:0;padding:0"><label for="ttPull">Pull-ups</label><input id="ttPull" inputmode="numeric" placeholder="${num(t.pull)}"></div></div>
@@ -1049,7 +1105,14 @@ document.addEventListener('click',e=>{
  if(t.dataset.ts){const[i,j]=t.dataset.ts.split(':').map(Number),d=dk(),L=tlog(d),W=workout(d),x=W.items[i],cur=Math.min(x.s,L.sets?.[i]||0),nv=j<cur&&j===cur-1?j:j+1;
   const sets={...(L.sets||{}),[i]:nv},reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(nv-cur)*x.r);
   const tot=sum(W.items,y=>y.s),dn=sum(W.items.map((y,k)=>Math.min(y.s,sets[k]||0)),v=>v),was=L.done;
-  saveLog({...L,sets,reps,done:dn>=tot});if(nv>cur&&nv<x.s&&x.rest)restStart(x.rest,exName(x.id));if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
+  const res={...(L.res||{})};if(nv>=x.s&&!x.u&&x.r>0&&!res[x.id])res[x.id]={r:x.r,a:x.r};if(nv<x.s&&res[x.id]&&res[x.id].a===x.r)delete res[x.id];
+  saveLog({...L,sets,reps,res,done:dn>=tot});if(nv>cur&&nv<x.s&&x.rest)restStart(x.rest,exName(x.id));if(dn>=tot&&!was){confetti();toast('Training erledigt! +30 XP')}return}
+ if(t.dataset.rd){const[k,v]=t.dataset.rd.split(':'),L=tlog(dk()),rdy={...(L.rdy||{}),[k]:k==='sl'?v:+v};saveLog({...L,rdy,rdyEdit:rdyScore(rdy)==null?L.rdyEdit:false});return}
+ if(t.dataset.rdedit){const L=tlog(dk());saveLog({...L,rdyEdit:true});return}
+ if(t.dataset.rdok){const L=tlog(dk());saveLog({...L,rdyOk:!L.rdyOk});return}
+ if(t.dataset.rpe){const L=tlog(dk());saveLog({...L,rpe:+t.dataset.rpe});return}
+ if(t.dataset.act){const[i,dlt]=t.dataset.act.split(':').map(Number),d=dk(),L=tlog(d),x=workout(d).items[i],res={...(L.res||{})},old=res[x.id]?.a??x.r,a=Math.max(0,Math.min(x.r*3,old+dlt));
+  res[x.id]={r:x.r,a};const reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(a-old)*x.s);saveLog({...L,res,reps});return}
  if(t.dataset.addp){const n=+t.dataset.addp,d=dk(),b=pushes(d),tg=chalTarget(d);addReps('push',n);if(b<tg&&b+n>=tg){confetti();toast('Challenge geschafft! +10 XP')}return}
  if(t.id==='tSpecial'){const L=tlog(dk());saveLog({...L,special:!L.special,sets:{},done:false});return}
  if(t.id==='rbSkip'){restStop();return}
@@ -1069,7 +1132,7 @@ document.addEventListener('submit',e=>{
  if(f.id==='tsForm'){e.preventDefault();const ed=tcfg(),d=dk();
   const base={...(ed||{id:'tcfg',start:d,chalStart:d,packSince:d})};
   const chal=document.querySelector('input[name=tsChal]:checked')?.value||'leiter';
-  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value)};
+  const nc={...base,chal,chalN:num($('#tsN').value)||10,limit:num($('#tsLim').value)||120,rate:num($('#tsRate').value)||5,dose:num($('#tsDose').value)||3,pack:num($('#tsPack').value)||500,price:num($('#tsPrice').value),bag:$('#tsBag').checked,band:$('#tsBand').checked,bagKg:num($('#tsKg').value)};
   if(ed&&(ed.chal!==chal||num(ed.chalN)!==nc.chalN))nc.chalStart=d;
   if(!ed){const pu=num($('#tsPush').value),pl=num($('#tsPull').value);if(!(pu>0)){$('#tsPush').focus();toast('Gib deine Liegestütze ein');return}
    const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
