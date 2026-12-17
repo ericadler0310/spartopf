@@ -4,6 +4,9 @@ on:
     # Morgen 07:30 und Training 18:00 Zürich (Winter- und Sommerzeit in UTC)
     - cron: '30 5,6 * * *'
     - cron: '0 16,17 * * *'
+  push:
+    branches: [main]
+    paths: ['push/subs.json', '.github/workflows/push.yml']
   workflow_dispatch:
     inputs:
       art:
@@ -26,4 +29,4 @@ jobs:
         working-directory: push
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          ART: ${{ github.event.inputs.art }}
+          ART: ${{ github.event_name == 'push' && 'test' || github.event.inputs.art }}
