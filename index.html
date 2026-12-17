@@ -292,6 +292,7 @@ const svg=(p,cls='')=>`<svg viewBox="0 0 24 24" class="${cls}">${p}</svg>`;
 /* ---------- Speicher: lokal + Konto (db) ---------- */
 let S={};
 try{S=JSON.parse(localStorage.getItem('spartopf1'))||{}}catch(e){S={}}
+try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
 const persist=()=>{try{localStorage.setItem('spartopf1',JSON.stringify(S))}catch(e){}};
 let db=null,base='',ready=false;const T={};setTimeout(()=>{if(!db){ready=true;render()}},3000);
 const clean=o=>{const c={...o};delete c.p;return c};
