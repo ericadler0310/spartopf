@@ -488,6 +488,11 @@ function hero(){
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  $('#hLevel').innerHTML=lvlPill();
  if(!c){$('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Willkommen bei Spartopf</div><div class="big num" style="font-size:clamp(34px,10vw,48px)">Dein Geld.<br>Klar im Blick.</div><p class="sub" style="max-width:30em">Lohn, Fixkosten und Töpfe einmal eintragen. Danach jede Ausgabe mit einem Tipp erfassen und zusehen, wie dein Sparbetrag wächst.</p><button class="btn" id="goPlan" style="background:#fff;color:#1a2fd6;margin-top:8px">Monatsplan erstellen</button></div></div>`;return}
+ if(preStart()){const st=pd(c.start),dd=dayDiff(dk(),c.start),f=month(pk(c.start));
+  $('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Dein Plan startet am ${fmtD(st)}</div><div class="big num"><sup>noch</sup>${dd}<sup style="margin-left:6px">${dd===1?'Tag':'Tage'}</sup></div>
+  <div class="sub">Ab dem ${fmtD(st)} rechnet Spartopf mit ${chf(num(c.salary))} Lohn. Bis dahin zählt noch nichts.</div>
+  <div class="flow" role="img" aria-label="Aufteilung des Lohns"><i style="flex-grow:${Math.max(.01,f.fix)};background:rgba(255,255,255,.38)"></i><i style="flex-grow:${Math.max(.01,f.pots)};background:#fff"></i><i style="flex-grow:${Math.max(.01,f.auto)};background:#7ee0b5"></i><i style="flex-grow:${Math.max(.01,f.plannedSave)};background:var(--gold)"></i></div>
+  <div class="legend"><span style="--c:rgba(255,255,255,.5)">Fix ${chf(f.fix)}</span><span style="--c:#fff">Töpfe ${chf(f.pots)}</span><span style="--c:#7ee0b5">Sparen/Invest ${chf(f.auto)}</span><span style="--c:var(--gold)">Rest ${chf(f.plannedSave)}</span></div></div></div>`;return}
  const td=m.today-m.todaySpent,used=m.pots?m.spent/m.pots:0,R=50,C=2*Math.PI*R,free=Math.max(0,m.restPots);
  $('#hero').innerHTML=`<div class="hero">
   <div class="hgrid">
@@ -502,11 +507,24 @@ function hero(){
  </div>`
 }
 
+function moveStart(st){const c=cfg(),w=wealth();
+ if(c&&(w.bookedP||w.booked)){const s=sum(c.fix.filter(f=>ftype(f)==='s'),f=>num(f.a)),iv=sum(c.fix.filter(f=>ftype(f)==='i'),f=>num(f.a)),bp=bookedP(w);
+  if((w.bookedP&&w.bookedP>=curP())||(!w.bookedP&&w.booked===mk())){const h={...(w.hist||{})};delete h[mk()];put({...w,id:'wealth',saved:Math.round((num(w.saved)-s)*100)/100,inv:Math.round((num(w.inv)-iv)*100)/100,hist:h,bookedP:addM(curP(),-1),booked:null})}}
+ Object.values(S).filter(o=>!o.x&&(o.k==='e'||o.k==='in')&&o.d<st).forEach(o=>del(o.id));
+ Object.keys(S).filter(k=>k.startsWith('rv-')).forEach(k=>del(k))}
+function startChoice(){const now=pStart(curP()),nx=pStart(addM(curP(),1)),c=cfg(),cur=draft.startMode||(c?.start&&c.start>dk()?'next':'now');
+ return`<label>Plan gilt ab</label><div class="chips"><input type="radio" name="pStartM" id="psm-now" value="now" ${cur==='now'?'checked':''}><label for="psm-now">Diesem Monat (seit ${fmtD(now)})</label><input type="radio" name="pStartM" id="psm-next" value="next" ${cur==='next'?'checked':''}><label for="psm-next">Nächstem Zahltag (${fmtD(nx)})</label></div>
+ <p class="mute" style="margin:6px 0 0">Wählst du den nächsten Zahltag, zählen dein Lohn, die Spar-Buchungen und deine Ausgaben erst ab dann.${(()=>{const n=Object.values(S).filter(o=>!o.x&&(o.k==='e'||o.k==='in')&&o.d<dk(nx)).length;return n?` <b>${n} ${n===1?'Eintrag':'Einträge'} vor dem ${fmtD(nx)} ${n===1?'wird':'werden'} dabei gelöscht</b>, und eine schon gemachte Spar-Buchung für diesen Monat wird rückgängig gemacht.`:''})()}</p>`}
 function vOverview(){
  const c=cfg(),el=$('#v-uebersicht');
  if(!c){el.innerHTML=`<h2>So funktioniert es</h2><div class="steps">
   ${[['Lohn minus Fixkosten','zeigt, was wirklich frei ist.'],['Töpfe verteilen','Essen, Ausgang, Shopping: jeder mit eigenem Budget.'],['Ausgabe erfassen','Oranger Plus-Knopf, Betrag, Topf. Fertig.'],['Sparen und leveln','Streaks, XP und Abzeichen für jeden Monat im Budget.']].map((x,i)=>`<div class="card"><div class="n">${i+1}</div><div><b>${x[0]}</b><div class="mute">${x[1]}</div></div></div>`).join('')}</div>`;
   return}
+ if(preStart()){const k=pk(c.start);el.innerHTML=`<h2>Vorschau <small>${pLabel(k)}</small></h2>
+  <div class="card"><div class="mute">So sieht dein erster Budgetmonat aus. Ausgaben vor dem ${fmtD(pd(c.start))} zählen nicht zum Plan.</div>
+  ${c.pots.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="grow" style="font-weight:600">${esc(p.n)}</div><div class="num">${chf(num(p.a))}</div></div>`).join('')}
+  <div class="row" style="padding-top:12px"><div class="grow mute">Pro Tag im Schnitt</div><div class="num">${chf2(sum(c.pots,p=>num(p.a))/pDays(k))}</div></div></div>
+  <button class="btn alt wide" id="startNow">Doch jetzt schon starten</button>`;return}
  const m=month(),g=game(),gs=goals();
  const year=m.projSave*12,diff=m.projSave-m.plannedSave,pace=m.pots*m.day/m.days,ahead=m.spent>pace;
  el.innerHTML=`
@@ -708,6 +726,7 @@ function vPlan(){
  <h2>Monatslohn</h2><input id="pSalary" inputmode="decimal" placeholder="Netto-Lohn in CHF" value="${esc(draft.salary)}" style="font-size:24px;font-family:var(--hd);font-weight:700">
  <label for="pPay">Der Lohn kommt jeweils am</label><select id="pPay">${Array.from({length:28},(_,i)=>i+1).map(d=>`<option value="${d}" ${num(draft.payday||1)===d?'selected':''}>${d}.${d===1?' (Monatsanfang)':' des Monats'}</option>`).join('')}</select>
  <p class="mute" style="margin:6px 0 0">Dein Budgetmonat läuft von Zahltag zu Zahltag.</p>
+ ${startChoice()}
  <h2>Fixe Beträge <small>jeden Monat</small></h2><p class="mute" style="margin-top:-4px">Stell Sparen und Investieren auf die passende Art, dann wandern die Beträge jeden Monat automatisch in dein Vermögen.</p>${rows(draft.fix,'fix')}<button type="button" class="ghost" data-addrow="fix">+ Fixkosten hinzufügen</button>
  <h2>Budget-Töpfe <small>pro Monat</small></h2>${rows(draft.pots,'pots')}<button type="button" class="ghost" data-addrow="pots">+ Topf hinzufügen</button>
  <button class="btn wide" id="pSave">Monatsplan speichern</button>
@@ -723,18 +742,20 @@ function planSum(){
  $('#planSum').innerHTML=`<div class="row"><div class="grow"><div class="mute">Bleibt zum Sparen</div><div class="num" style="font-size:30px;margin-top:4px;color:${r<0?'var(--red)':'var(--mint)'}">${chf(r)}</div></div><div class="mute" style="text-align:right">Fixkosten ${chf(f)}<br>Töpfe ${chf(p)}${au?`<br>davon automatisch ${chf(au)}`:''}</div></div>${s>0?`<div class="bar" style="--c:var(--mint)"><i style="width:${Math.max(0,Math.min(100,r/s*100))}%"></i></div><div class="mute" style="margin-top:6px">${Math.round(r/s*100)}% vom Lohn${r/s>=.2?' · über 20%, sehr gut':''}</div>`:''}`
 }
 
+const preStart=()=>{const c=cfg();return!!c&&!!c.start&&c.start>dk()};
+const bookedP=w=>w.bookedP||(w.booked?curP():null);
 function book(){
- const c=cfg();if(!c||!ready)return;
- const w=wealth();if(w.booked===mk())return;
+ const c=cfg();if(!c||!ready||preStart())return;
+ const w=wealth(),cp=curP(),bp=bookedP(w);if(bp&&bp>=cp){if(!w.bookedP&&w.booked)put({...w,id:'wealth',bookedP:bp});return}
  const s=sum(c.fix.filter(f=>ftype(f)==='s'),f=>num(f.a)),iv=sum(c.fix.filter(f=>ftype(f)==='i'),f=>num(f.a));
- if(!s&&!iv)return;
- let k=w.booked?addM(w.booked,1):mk(),n=0;const nw={...w,id:'wealth',hist:{...(w.hist||{})}};
- while(k<=mk()&&n<36){nw.saved=Math.round((nw.saved+s)*100)/100;nw.inv=Math.round((nw.inv+iv)*100)/100;nw.hist[k]=nw.saved+nw.inv;k=addM(k,1);n++}
- nw.booked=mk();put(nw);
- toast(`${monName(mk())}: +${chf(s*n)} aufs Sparkonto, +${chf(iv*n)} investiert`)
+ const first=pk(c.start||dk());let k=bp?addM(bp,1):first,n=0;if(k<first)k=first;
+ const nw={...w,id:'wealth',hist:{...(w.hist||{})}};
+ if(s||iv)while(k<=cp&&n<36){nw.saved=Math.round((num(nw.saved)+s)*100)/100;nw.inv=Math.round((num(nw.inv)+iv)*100)/100;nw.hist[mk()]=nw.saved+nw.inv;k=addM(k,1);n++}
+ nw.bookedP=cp;nw.booked=mk();put(nw);
+ if(n&&(s||iv))toast(`Zahltag: +${chf(s*n)} aufs Sparkonto, +${chf(iv*n)} investiert`)
 }
 function render(anim){
- if(ready&&cfg()&&wealth().booked!==mk()){setTimeout(book,0)}
+ if(ready&&cfg()&&!preStart()&&bookedP(wealth())!==curP()){setTimeout(book,0)}
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  const tr=TV.includes(view);$('#navT').hidden=!tr;$('#navG').hidden=tr;$('#arG').classList.toggle('on',!tr);$('#arT').classList.toggle('on',tr);
  if(tr){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill()}else hero();
@@ -844,12 +865,15 @@ document.addEventListener('click',e=>{
   if(!d||d.spartopf!==1||!d.S){toast('Das ist kein gültiges Backup');return}
   if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sicher? Ersetzt alle Daten. Nochmals tippen';return}
   for(const k in S)if(!(k in d.S))del(k);for(const k in d.S)put({...d.S[k],id:k});draft=null;$('#bkIn').value='';location.hash='uebersicht';toast('Backup wiederhergestellt');return}
+ if(t.id==='startNow'){const c=cfg();put({...c,start:dk(pStart(curP()))});toast('Plan gilt ab jetzt');return}
  if(t.id==='pBack'){draft=null;location.hash='uebersicht';return}
  if(t.id==='pSave'){
   const c={...draft,payday:num(draft.payday)||1,salary:num(draft.salary),fix:draft.fix.filter(x=>x.n.trim()||num(x.a)).map(x=>({n:x.n.trim()||'Fixkosten',a:num(x.a),t:ftype(x)})),pots:draft.pots.filter(x=>x.n.trim()||num(x.a)).map(x=>({id:x.id,n:x.n.trim()||'Topf',a:num(x.a)}))};
   if(!(c.salary>0)){$('#pSalary').focus();toast('Trag zuerst deinen Lohn ein');return}
   if(!c.pots.length){toast('Leg mindestens einen Topf an');return}
-  const first=!cfg();c.start=cfg()?.start||dk();expMonth=null;document.activeElement.blur();draft=null;put(c);location.hash='uebersicht';
+  const first=!cfg(),mode=document.querySelector('input[name=pStartM]:checked')?.value||'now';delete c.startMode;
+  if(mode==='next'){c.start=dk(pStart(addM(curP(),1)));moveStart(c.start)}else{c.start=cfg()?.start&&cfg().start<=dk()?cfg().start:dk(pStart(curP()))}
+  expMonth=null;document.activeElement.blur();draft=null;put(c);location.hash='uebersicht';
   toast(first?'Monatsplan steht! +100 XP':'Monatsplan gespeichert');if(first)confetti();return}
 });
 document.addEventListener('input',e=>{
@@ -857,6 +881,7 @@ document.addEventListener('input',e=>{
  if(t.dataset.sim){sim[t.dataset.sim]=+t.value;t.style.setProperty('--v',(t.max>0?t.value/t.max*100:0)+'%');$('#sv-'+CSS.escape(t.dataset.sim)).textContent='−'+chf(+t.value);simRes();return}
  if(t.id==='pSalary'){draft.salary=t.value;planSum();return}
  if(t.id==='pPay'){draft.payday=num(t.value);return}
+ if(t.name==='pStartM'){draft.startMode=t.value;return}
  if(t.dataset.f){draft[t.dataset.f][+t.dataset.i][t.dataset.k]=t.value;planSum()}
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{const ae=document.activeElement;if(!ae||!ae.matches||!ae.matches('input'))if(view!=='plan')hero()},0));
