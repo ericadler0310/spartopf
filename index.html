@@ -240,6 +240,14 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .steps2{padding-left:20px;margin:6px 0 0}.steps2 li{margin:6px 0}
 #exBody h4{font:700 16px var(--hd);margin:18px 0 0}
 .tipbox{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:14px;padding:12px 14px;margin-top:14px}
+.hhome{margin-left:-6px}.hhome svg{width:22px;height:22px}
+.hhero{background:radial-gradient(110% 90% at 100% 0,#7c5cff 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#0f9f7a 0,transparent 60%),linear-gradient(135deg,#1a2fd6,#3b5bff);box-shadow:0 24px 50px -20px rgba(40,60,220,.6)}
+.hrings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.hring{position:relative;display:grid;justify-items:center;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 4px 10px}.hring svg{width:58px;height:58px;transform:rotate(-90deg)}.hring circle{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s}.hring b{position:absolute;top:31px;font-family:var(--hd);font-size:13px}.hring small{margin-top:6px;font-size:12px;opacity:.85}
+.hq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.hq button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-radius:18px;padding:12px 4px;font:inherit;font-weight:600;font-size:13px;color:var(--ink);cursor:pointer}
+.hq span,.hwh span{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}.hq svg,.hwh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.htodo{padding:6px 14px}.htodo .row{display:flex;align-items:center;gap:12px;padding:12px 0;text-decoration:none;color:var(--ink);width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer}.htodo .row+.row{border-top:1px solid var(--line)}.htodo .ok .grow{color:var(--mute);text-decoration:line-through}.htodo .warn .mute{color:var(--co);font-weight:600}
+.hck{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid color-mix(in srgb,var(--mute) 45%,transparent);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff}.ok .hck{background:var(--mint);border-color:var(--mint)}
+.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hwc{margin:0;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-width:0}.hwh{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.hwh span{width:30px;height:30px;border-radius:10px}.hwh svg{width:17px;height:17px}.hwv{font-size:22px;font-weight:700;line-height:1.15}.hwt{font-family:var(--hd);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hws{font-size:12px;margin-top:2px}.hbar{height:6px;border-radius:6px;background:var(--card2);margin:8px 0 2px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:6px}
 .area{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card2);border-radius:14px;padding:4px;margin:4px 0 6px}
 .area a{display:grid;place-items:center;min-height:40px;border-radius:11px;text-decoration:none;color:var(--mute);font-weight:600}
 .area a.on{background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
@@ -261,16 +269,16 @@ nav.tabs a.on svg{stroke:var(--a1)}
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="hi"><small id="hDate">Heute</small><b>Spartopf</b></div>
+   <a class="icon hhome" id="hHome" href="#home" aria-label="Zur Startseite" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><div class="hi"><small id="hDate">Heute</small><b id="hTitle">Spartopf</b></div>
    <span class="pill" id="hLevel"></span>
    <button class="icon" id="toPlan" aria-label="Monatsplan bearbeiten"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
-  <div class="area" role="tablist"><a href="#uebersicht" id="arG">Geld</a><a href="#training" id="arT">Training</a><a href="#fokus" id="arF">Fokus</a></div>
   <div id="hero"></div>
  </div>
 </header>
 
 <main>
+ <section class="view wrap" id="v-home"></section>
  <section class="view wrap" id="v-uebersicht"></section>
  <section class="view wrap" id="v-ausgaben"></section>
  <section class="view wrap" id="v-ziele"></section>
@@ -290,7 +298,7 @@ nav.tabs a.on svg{stroke:var(--a1)}
   <a href="#tplan" data-v="tplan"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Plan</a>
   <button class="fab" id="tfab" aria-label="Wiederholungen eintragen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <a href="#tstats" data-v="tstats"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Fortschritt</a>
-  <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Geld</a>
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Home</a>
  </div>
 </nav>
 <nav class="tabs" id="navF" aria-label="Fokus" hidden>
@@ -299,10 +307,19 @@ nav.tabs a.on svg{stroke:var(--a1)}
   <a href="#fverlauf" data-v="fverlauf"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Verlauf</a>
   <button class="fab" id="ffab" aria-label="Bildschirmzeit eintragen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <a href="#fset" data-v="fset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Regeln</a>
-  <a href="#training" data-v="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</a>
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Home</a>
  </div>
 </nav>
-<nav class="tabs" id="navG" aria-label="Bereiche">
+<nav class="tabs" id="navH" aria-label="Bereiche" hidden>
+ <div class="in">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Home</a>
+  <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Geld</a>
+  <button class="fab" id="hfab" aria-label="Schnell erfassen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a href="#training" data-v="training"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</a>
+  <a href="#fokus" data-v="fokus"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Fokus</a>
+ </div>
+</nav>
+<nav class="tabs" id="navG" aria-label="Geld">
  <div class="in">
   <a href="#uebersicht" data-v="uebersicht"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Übersicht</a>
   <a href="#ausgaben" data-v="ausgaben"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Ausgaben</a>
@@ -489,7 +506,7 @@ function game(){
 }
 
 /* ---------- Ansichten ---------- */
-let view='uebersicht',expMonth=null,sim={},draft=null,editGoal=null;
+let view='home',expMonth=null,sim={},draft=null,editGoal=null;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ring=(p,c,cls='ring',r=19,box=46)=>{const C=2*Math.PI*r;return`<svg viewBox="0 0 ${box} ${box}" class="${cls}"><circle cx="${box/2}" cy="${box/2}" r="${r}" stroke="var(--card2)"/><circle cx="${box/2}" cy="${box/2}" r="${r}" stroke="${c}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,Math.max(0,p)))).toFixed(1)}"/></svg>`};
 const medal=(c,i)=>`<svg viewBox="0 0 52 52"><defs><linearGradient id="md${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M26 2l21 12v24L26 50 5 38V14z" fill="${c}"/><path d="M26 2l21 12v24L26 50 5 38V14z" fill="url(#md${i})"/><path d="M26 15l3.2 6.6 7.2 1-5.2 5.1 1.2 7.2L26 31.5l-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1z" fill="#fff"/></svg>`;
@@ -506,7 +523,7 @@ function counts(){
 
 function lvlPill(){const g=game();return`<i style="--p:${(g.inLvl/3).toFixed(0)}"><span>${g.lvl}</span></i>${g.xp.toLocaleString('de-CH')} XP`}
 function hero(){
- if(typeof TV!=='undefined'&&(TV.includes(view)||FV.includes(view))){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill();return}
+ if(typeof TV!=='undefined'&&(TV.includes(view)||FV.includes(view)||view==='home')){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill();return}
  const c=cfg(),m=month(),g=game();
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  $('#hLevel').innerHTML=lvlPill();
@@ -780,17 +797,18 @@ function book(){
 function render(anim){
  if(ready&&cfg()&&!preStart()&&bookedP(wealth())!==curP()){setTimeout(book,0)}
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
- const tr=TV.includes(view),fo=FV.includes(view);$('#navT').hidden=!tr;$('#navF').hidden=!fo;$('#navG').hidden=tr||fo;$('#arG').classList.toggle('on',!tr&&!fo);$('#arT').classList.toggle('on',tr);$('#arF').classList.toggle('on',fo);
- if(tr||fo){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill()}else hero();
+ const tr=TV.includes(view),fo=FV.includes(view),ho=view==='home';$('#navT').hidden=!tr;$('#navF').hidden=!fo;$('#navH').hidden=!ho;$('#navG').hidden=tr||fo||ho;
+ $('#hHome').hidden=ho;$('#hTitle').textContent=ho?'Spartopf':tr?'Training':fo?'Fokus':'Geld';$('#toPlan').hidden=ho;document.body.classList.toggle('onhome',ho);
+ if(tr||fo||ho){$('#hero').innerHTML='';$('#hLevel').innerHTML=lvlPill()}else hero();
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
  const ae=document.activeElement;
  if(!(sheetOn||(ae&&ae.closest&&ae.closest('#v-'+view)&&ae.matches('input')))){
   const v=$('#v-'+view);if(anim){v.classList.add('anim');setTimeout(()=>v.classList.remove('anim'),900)}
-  ({uebersicht:vOverview,ausgaben:vExpenses,ziele:vGoals,vermoegen:vWealth,plan:vPlan,training:vTraining,tplan:vTplan,tstats:vTstats,fokus:vFokus,fverlauf:vFverlauf,fset:vFset})[view]()}
+  ({uebersicht:vOverview,ausgaben:vExpenses,ziele:vGoals,vermoegen:vWealth,plan:vPlan,training:vTraining,tplan:vTplan,tstats:vTstats,fokus:vFokus,fverlauf:vFverlauf,fset:vFset,home:vHome})[view]()}
  counts()
 }
-function route(){if(typeof restStop==='function'&&!['training'].includes(location.hash.slice(1)))restStop();const h=location.hash.slice(1);view=['uebersicht','ausgaben','ziele','vermoegen','plan',...TV,...FV].includes(h)?h:'uebersicht';if(view!=='tplan')tEdit=false;if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
+function route(){if(typeof restStop==='function'&&!['training'].includes(location.hash.slice(1)))restStop();const h=location.hash.slice(1);view=['home','uebersicht','ausgaben','ziele','vermoegen','plan',...TV,...FV].includes(h)?h:'home';if(view!=='tplan')tEdit=false;if(view!=='plan')draft=null;render(true);scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 
@@ -1425,6 +1443,36 @@ function vFverlauf(){const el=$('#v-fverlauf'),c=fcfg();if(!c){el.innerHTML='';l
   <div class="legend" style="margin-top:10px"><span style="--c:var(--mint);background:var(--card2)">Im Ziel</span><span style="--c:var(--co);background:var(--card2)">Drüber</span></div></div>
  <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[['Tage in Folge im Ziel',fStreak()+' Tage'],['Rekord',fBest()+' Tage'],['Zeit zurückgewonnen',hmS(saved)],['Strafen erledigt',tlogs().filter(l=>l.penDone).length+'×'],['Strafen geschwänzt',Array.from({length:30},(_,i)=>addDays(d,-i-1)).filter(x=>fPen(x)&&!tlog(x).penDone).length+'×'],['Strafkasse',chf(fKasse())],['Fokus-XP',fXP()]].map(x=>`<div><div class="mute">${x[0]}</div><div class="num" style="font-size:22px">${x[1]}</div></div>`).join('')}</div>
  ${yr!=null?`<div class="card row" style="margin-top:14px"><div class="grow mute">Hochgerechnet pro Jahr</div><div class="num" style="font-size:20px">${Math.round(yr)} Tage <span class="mute" style="font-size:14px">→ Ziel ${Math.round(num(c.target)*365/60/24)}</span></div></div>`:''}`}
+/* ===== Home-Dashboard ===== */
+const ICG_='<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>',ICT_='<svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',ICF_='<svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
+const hRing=(p,col,lab,val)=>{const C=2*Math.PI*22;return`<div class="hring"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="rgba(255,255,255,.2)"/><circle cx="27" cy="27" r="22" stroke="${col}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,Math.max(0,p)))).toFixed(1)}"/></svg><b>${val}</b><small>${lab}</small></div>`};
+function vHome(){const el=$('#v-home'),d=dk(),y=addDays(d,-1),hr=new Date().getHours(),L=tlog(d);
+ const c=cfg(),pre=c&&preStart(),m=c&&!pre?month():null,td=m?m.today-m.todaySpent:null,used=m&&m.pots?m.spent/m.pots:0;
+ const tc=tcfg(),W=tc?workout(d):null,tr=W&&!['rest','ball'].includes(W.ty),tot=W?sum(W.items.filter((x,i)=>!L.drop?.[i]&&!x.paused),x=>x.s):0,dn=W?sum(W.items.map((x,i)=>L.drop?.[i]||x.paused?0:Math.min(x.s,L.sets?.[i]||0)),v=>v):0,cr=tc?crea():null;
+ const fc=fcfg(),yv=fc?fScreen(y):null,yg=fc?fGoal(y):0,FW=fc?fWeek():null,pen=fc?fPen(d):0;
+ const tp=!W?0:L.skip?1:tr?(tot?dn/tot:0):W.ty==='ball'?(L.ball!=null?1:0):1;
+ const todo=[];
+ if(fc&&yv==null)todo.push(['#fokus','Handyzeit gestern',false,'Eintragen']);
+ if(fc&&pen)todo.push(['#fokus',`Strafe: ${pen} ${PEX[fc.pex||'push'][0]}`,!!L.penDone,L.penDone?'Erledigt':'Offen',1]);
+ if(tc&&!L.rdy?.bed)todo.push(['#training','Schlaf eintragen',false,'Eintragen']);
+ if(tr&&!L.skip)todo.push(['#training',W.name,!!L.done,`${dn}/${tot} Sätze`]);
+ if(W?.ty==='ball')todo.push(['#training','Fussball-Training',L.ball!=null,L.ball===1?'Dabei':L.ball===0?'Nicht dabei':'Offen']);
+ if(tc&&chalTarget(d)>0)todo.push(['#training',`Liegestütz-Challenge`,pushes(d)>=chalTarget(d),`${pushes(d)}/${chalTarget(d)}`]);
+ if(tc&&pullTarget(d)>0)todo.push(['#training',`Pull-up-Challenge`,pullsDone(d)>=pullTarget(d),`${pullsDone(d)}/${pullTarget(d)}`]);
+ const nd=todo.filter(t=>t[2]).length+(cr&&L.crea?1:0),nt=todo.length+(cr?1:0);
+ const gs=goals().filter(g=>g.saved<g.target),g1=gs[0];
+ el.innerHTML=`
+ <div class="hero hhero" style="margin-top:12px"><div style="position:relative"><div class="lab">${hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend'}</div>
+  <div class="big num" style="font-size:clamp(30px,9vw,40px)">${nt?`${nd}<sup style="margin-left:4px">von ${nt} erledigt</sup>`:'Alles im Griff'}</div>
+  <div class="hrings">${hRing(m?1-used:0,used>1?'#ff8a6b':'#7ee0b5','Budget',m?Math.max(0,Math.round((1-used)*100))+'%':'–')}${hRing(tp,'#ffb020','Training',W?Math.round(tp*100)+'%':'–')}${hRing(yv!=null?Math.min(1,yg/Math.max(1,yv)):0,yv!=null&&yv>yg?'#ff8a6b':'#5fe3c0','Fokus',yv!=null?hm(yv,1):'–')}</div></div></div>
+ <div class="hq"><button id="hqE"><span style="--c:var(--a1)">${ICG_}</span>Ausgabe</button><button id="hqT"><span style="--c:var(--co)">${ICT_}</span>Wdh.</button><button id="hqF"><span style="--c:var(--mint)">${ICF_}</span>Handyzeit</button></div>
+ ${nt?`<h2>Heute</h2><div class="card htodo">${todo.map(t=>`<a href="${t[0]}" class="row ${t[2]?'ok':''} ${t[4]&&!t[2]?'warn':''}"><span class="hck">${t[2]?'✓':''}</span><span class="grow">${esc(t[1])}</span><span class="mute">${t[3]}</span></a>`).join('')}${cr?`<button class="row ${L.crea?'ok':''}" data-hcrea="1"><span class="hck">${L.crea?'✓':''}</span><span class="grow">Kreatin ${num(tc.dose)} g</span><span class="mute">${L.crea?'Genommen':'Antippen'}</span></button>`:''}</div>`:''}
+ <h2>Übersicht</h2><div class="hw">
+  <a href="#uebersicht" class="card hwc"><div class="hwh"><span style="--c:var(--a1)">${ICG_}</span>Geld</div>${m?`<div class="num hwv" style="color:${td<0?'var(--co)':'var(--ink)'}">${chf(Math.abs(td))}</div><div class="mute">${td<0?'über Tagesbudget':'heute noch drin'}</div><div class="hbar"><i style="width:${Math.min(100,used*100)}%;background:${used>1?'var(--co)':'var(--a1)'}"></i></div><div class="mute hws">${chf(Math.max(0,m.restPots))} frei · ${m.left} T.</div>`:pre?`<div class="num hwv">${dayDiff(d,c.start)} T.</div><div class="mute">bis Planstart</div>`:'<div class="mute">Plan erstellen</div>'}</a>
+  <a href="#fokus" class="card hwc"><div class="hwh"><span style="--c:var(--mint)">${ICF_}</span>Fokus</div>${FW?`<div class="num hwv" style="color:${FW.rest<0?'var(--co)':'var(--ink)'}">${FW.per!=null?hm(Math.max(0,FW.per),1):'–'}</div><div class="mute">pro Tag noch</div><div class="hbar"><i style="width:${Math.min(100,FW.used/Math.max(1,FW.bud)*100)}%;background:${FW.rest<0?'var(--co)':'var(--mint)'}"></i></div><div class="mute hws">🔥 ${fStreak()} · Ziel ${hm(fGoal(d),1)}</div>`:'<div class="mute">Starten</div>'}</a>
+  <a href="#training" class="card hwc"><div class="hwh"><span style="--c:var(--co)">${ICT_}</span>Training</div>${W?`<div class="hwv hwt">${esc(L.skip?(L.plan==='chal'?'Nur Challenges':'Ausgelassen'):W.name)}</div><div class="mute">${tr&&!L.skip?dn+' / '+tot+' Sätze':esc(W.sub||'')}</div><div class="hbar"><i style="width:${tp*100}%;background:var(--co)"></i></div><div class="mute hws">Woche ${W.w+1}${cr?' · Kreatin '+creaStreak()+' T.':''}</div>`:'<div class="mute">Starten</div>'}</a>
+  <a href="#ziele" class="card hwc"><div class="hwh"><span style="--c:var(--gold)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>Sparziel</div>${g1?`<div class="hwv hwt">${esc(g1.n)}</div><div class="mute">${chf(g1.saved)} / ${chf(g1.target)}</div><div class="hbar"><i style="width:${Math.min(100,g1.saved/Math.max(1,g1.target)*100)}%;background:var(--gold)"></i></div><div class="mute hws">${Math.round(g1.saved/Math.max(1,g1.target)*100)} %${gs.length>1?' · +'+(gs.length-1)+' weitere':''}</div>`:'<div class="mute">Ziel anlegen</div>'}</a>
+ </div>`}
 /* Training: Ereignisse */
 let restT=null,restLeft=0;
 function restStop(){clearInterval(restT);$('#restBar').hidden=true;document.body.classList.remove('resting')}
@@ -1443,6 +1491,10 @@ document.addEventListener('click',e=>{
  if(t.dataset.rpe){const L=tlog(dk());saveLog({...L,rpe:+t.dataset.rpe});return}
  if(t.dataset.act){const[i,dlt]=t.dataset.act.split(':').map(Number),d=dk(),L=tlog(d),x=workout(d).items[i],res={...(L.res||{})},old=res[x.id]?.a??x.r,a=Math.max(0,Math.min(x.r*3,old+dlt));
   res[x.id]={r:x.r,a};const reps={...(L.reps||{})};if(x.k)reps[x.k]=Math.max(0,(reps[x.k]||0)+(a-old)*x.s);saveLog({...L,res,reps});return}
+ if(t.dataset.hcrea){const L=tlog(dk());saveLog({...L,crea:!L.crea});if(!L.crea)toast('Kreatin abgehakt · +2 XP');return}
+ if(t.id==='hqE'){openSheet();return}
+ if(t.id==='hqT'){if(!tcfg()){location.hash='training';return}openTSheet();return}
+ if(t.id==='hqF'||t.id==='hfab2'){location.hash='fokus';setTimeout(()=>{fDay=null;const i=$('#fScH');if(i){i.scrollIntoView({block:'center'});i.focus()}else toast('Gestern ist schon eingetragen. Tipp einen Tag in der Woche an.')},150);return}
  if(t.dataset.fday){fDay=fDay===t.dataset.fday?null:t.dataset.fday;render();if(fDay)setTimeout(()=>{$('#fScCard')?.scrollIntoView({block:'center',behavior:'smooth'});$('#fScH')?.focus()},50);return}
  if(t.id==='fsOpen'){fsOpen=true;render();return}
  if(t.dataset.cq){const i=$('#coIn');i.value=(i.value?i.value+', ':'')+t.dataset.cq;return}
@@ -1511,6 +1563,7 @@ document.addEventListener('submit',e=>{
 });
 /* Schnell-Erfassen Training */
 function openTSheet(){$('#tsAmt').value='';$('#tSheet').classList.add('on');sheetOn=true;setTimeout(()=>$('#tsAmt').focus(),50)}
+$('#hfab').onclick=()=>openSheet();
 $('#tfab').onclick=()=>{if(!tcfg()){location.hash='training';return}openTSheet()};
 $('#exSheet').addEventListener('click',e=>{if(e.target.id==='exSheet'){$('#exSheet').classList.remove('on');sheetOn=false;render()}});
 $('#tSheet').addEventListener('click',e=>{if(e.target.id==='tSheet'||e.target.id==='tsClose'){$('#tSheet').classList.remove('on');sheetOn=false;render()}});
