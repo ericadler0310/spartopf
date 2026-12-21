@@ -18,10 +18,12 @@ const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m;
 const due = t => nowMin >= toMin(t) && nowMin < toMin(t) + 55;
 
 const force = process.env.ART || '';
+const doy = Math.floor(Date.now() / 864e5);
+const pick = t => Array.isArray(t) ? t[doy % t.length] : t;
 const msgs = [];
 if (force === 'test') msgs.push({ title: 'Spartopf', body: 'Test: Push-Nachrichten funktionieren!', tag: 'test', url: './#training' });
 if (force === 'morgen' || (!force && due(cfg.morgen.zeit))) msgs.push({ title: cfg.morgen.titel, body: cfg.morgen.text, tag: 'morgen', url: './#training' });
-if (force === 'training' || (!force && due(cfg.training.zeit) && cfg.training.tage.includes(wd))) msgs.push({ title: cfg.training.titel, body: cfg.training.text, tag: 'training', url: './#training' });
+if (force === 'training' || (!force && due(cfg.training.zeit) && cfg.training.tage.includes(wd))) msgs.push({ title: cfg.training.titel, body: pick(cfg.training.text), tag: 'training', url: './#training' });
 
 console.log(`Lokal ${parts.weekday} ${parts.hour}:${parts.minute}, ${msgs.length} Nachricht(en), ${subs.length} Gerät(e)`);
 let fail = 0;

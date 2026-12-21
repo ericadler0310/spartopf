@@ -1,5 +1,29 @@
 {
   "zeitzone": "Europe/Zurich",
-  "morgen": { "zeit": "07:30", "titel": "Guten Morgen", "text": "Kurz Schlaf eintragen und Kreatin nehmen. Dauert 10 Sekunden." },
-  "training": { "zeit": "18:00", "tage": [1, 2, 4, 6], "titel": "Zeit fürs Training", "text": "Dein Plan für heute wartet. Los geht's!" }
+  "morgen": {
+    "zeit": "07:30",
+    "titel": "Guten Morgen",
+    "text": "Kurz Schlaf eintragen und Kreatin nehmen. Dauert 10 Sekunden."
+  },
+  "training": {
+    "zeit": "18:00",
+    "tage": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "titel": "Trainierst du heute?",
+    "text": [
+      "Öffne Spartopf und sag Ja, nur Challenges oder Nein.",
+      "Von nichts kommt nichts. Kurz rein in Spartopf und loslegen.",
+      "Dein Plan wartet. Auch 15 Minuten zählen.",
+      "Challenges schon gemacht? Trag sie in Spartopf ein.",
+      "Ein Satz ist besser als keiner. Los geht's!",
+      "Fussball heute? Trag in Spartopf ein, ob du dabei warst."
+    ]
+  }
 }
