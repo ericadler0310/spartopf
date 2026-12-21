@@ -218,7 +218,8 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .skippart{display:none}.skipday .skippart{display:block}.skipday .trpart{display:none}
 .cmsg{background:var(--card2);border-radius:16px 16px 16px 4px;padding:12px 14px;margin-bottom:10px;display:grid;gap:6px;font-size:15px}.cmsg.me{background:var(--ink);color:var(--bg);border-radius:16px 16px 4px 16px;margin-left:18%;}
 .cpill{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--a1) 12%,transparent);color:var(--ink);border-radius:99px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600}.cpill button{width:26px;height:26px;border-radius:50%;background:var(--card);font-size:12px}
-.w3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.w3 label{margin-top:8px;font-size:13px}.w3 input{padding:12px 10px}
+.w3{display:grid;gap:8px;margin-top:6px}.w3r{display:flex;align-items:center;gap:10px}.w3l{width:104px;flex:none;font-size:14px;color:var(--mute)}
+.hmf{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.hmf input{width:0;flex:1;min-width:0;text-align:center;font-family:var(--hd);font-weight:700;font-size:20px;padding:10px 6px}.hmf span{font-size:13px;color:var(--mute);flex:none}.hmf.big input{font-size:24px}
 .fwrow{padding:10px 12px;border-radius:12px}.fwrow.cur{background:color-mix(in srgb,var(--mint) 14%,transparent)}.fwrow+.fwrow{margin-top:4px}
 .fhero{background:linear-gradient(135deg,#0f9f7a,#1fc9a0 55%,#5fe3c0);box-shadow:0 18px 40px -18px rgba(15,159,122,.6)}
 .frun{border:2px solid var(--mint)}.fpen{border:2px solid var(--co)}.fpen.done{border-color:var(--mint);opacity:.8}
@@ -1221,7 +1222,9 @@ function vTraining(){
   <div id="newPack"><button class="ghost" id="tPack" style="padding:0;margin-top:6px">Neue Dose gekauft</button></div></div>`:''}`
 }
 const hm=(m,raw)=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return raw?h+':'+String(mm).padStart(2,'0'):(h?h+' Std. ':'')+(mm||!h?mm+' Min.':'')};
-const parseHM=v=>{v=String(v).trim();if(v.includes(':')){const[a,b]=v.split(':');return num(a)*60+num(b)}if(/h/i.test(v)){const m=v.match(/(\d+)\s*h\D*(\d+)?/i);return m?num(m[1])*60+num(m[2]||0):num(v)}return num(v)};
+const hmField=(id,v,big)=>{const h=v!=null&&v!==''?Math.floor(v/60):'',m=v!=null&&v!==''?Math.round(v%60):'';return`<div class="hmf ${big?'big':''}"><input id="${id}H" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="0" value="${h}" aria-label="Stunden"><span>Std.</span><input id="${id}M" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="00" value="${m===''?'':String(m).padStart(2,'0')}" aria-label="Minuten"><span>Min.</span></div>`};
+const getHM=id=>{const h=$('#'+id+'H')?.value.trim()||'',m=$('#'+id+'M')?.value.trim()||'';if(h===''&&m==='')return null;return num(h.replace(',','.'))*60+num(m)};
+const parseHM=v=>{v=String(v).trim().replace(',','.');if(/^\d+\.\d{1,2}$/.test(v)){const[a,b]=v.split('.');return num(a)*60+num(b.padEnd(2,'0'))}v=String(v).trim();if(v.includes(':')){const[a,b]=v.split(':');return num(a)*60+num(b)}if(/h/i.test(v)){const m=v.match(/(\d+)\s*h\D*(\d+)?/i);return m?num(m[1])*60+num(m[2]||0):num(v)}return num(v)};
 function tSetup(c){c=c||{};const t=lastTest();const ed=!!tcfg();
  return`${ed?'':`<div class="hero thero" style="margin-top:12px"><div style="position:relative"><div class="lab">Neu: Training</div><div class="big num" style="font-size:clamp(32px,10vw,46px)">Dein Plan.<br>Jeden Tag.</div><p class="sub">Mach einen kurzen Test, dann erstellt Spartopf deinen Trainingsplan rund um dein Fussball-Training. Er wird jede Woche ein bisschen schwerer.</p></div></div>`}
  <div class="card"><h3>${ed?'Plan anpassen':'Los geht es'}</h3><form id="tsForm">
@@ -1350,9 +1353,9 @@ function fStart(dur){const c=fcfg();if(!c){location.hash='fokus';return}put({...
 function fSetup(c){c=c||{};const ed=!!fcfg();return`${ed?'':`<div class="hero fhero" style="margin-top:12px"><div style="position:relative"><div class="lab">Neu: Fokus</div><div class="big num" style="font-size:clamp(32px,10vw,46px)">Weniger Handy.<br>Mehr Leben.</div><p class="sub">Trag ein, wie viel du heute am Handy bist. Spartopf senkt dein Ziel jede Woche ein bisschen. Bleibst du drunter, gibt es einen Streak. Bist du drüber, gibt es eine Strafe, und die wird härter, wenn du sie schwänzt.</p></div></div>`}
  <div class="card"><h3>${ed?'Regeln':'Los geht es'}</h3><form id="fsForm">
  <label style="margin-top:0">Dein Tagesdurchschnitt der letzten 3 Wochen (Std:Min)</label>
- <div class="w3">${[['fsW3','vor 3 Wochen',2],['fsW2','vor 2 Wochen',1],['fsW1','letzte Woche',0]].map(([id,n,i])=>`<div><label for="${id}">${n}</label><input id="${id}" inputmode="numeric" placeholder="z. B. 5:30" value="${c.hist?.[i]!=null&&c.hist[i]>0?hm(c.hist[i],1):''}"></div>`).join('')}</div>
+ <div class="w3">${[['fsW3','vor 3 Wochen',2],['fsW2','vor 2 Wochen',1],['fsW1','letzte Woche',0]].map(([id,n,i])=>`<div class="w3r"><div class="w3l">${n}</div>${hmField(id,c.hist?.[i]>0?c.hist[i]:null)}</div>`).join('')}</div>
  <p class="mute" style="margin:6px 0 0">iPhone: Einstellungen → Bildschirmzeit → „Alle Aktivitäten“ → Woche. Oben steht der Tagesdurchschnitt, mit Wischen nach links siehst du die Wochen davor.</p>
- <label for="fsTarget">Dein Ziel pro Tag (Std:Min)</label><input id="fsTarget" inputmode="numeric" placeholder="z. B. 2:00" value="${c.target?hm(c.target,1):'2:00'}">
+ <label>Dein Ziel pro Tag</label>${hmField('fsTarget',c.target||180)}
  <label for="fsStep">Jede Woche weniger um (Min.)</label><input id="fsStep" inputmode="numeric" value="${c.stepAuto?'':c.step??''}" placeholder="leer = automatisch (sanft)">
  <p class="mute" style="margin:6px 0 0">Leer lassen, dann rechnet die App einen sanften Schritt, etwa 7 % pro Woche. Kleine Schritte halten länger als ein harter Schnitt.</p>
  <h3 style="margin-top:22px">Strafen</h3>
@@ -1394,7 +1397,7 @@ function vFokus(){const el=$('#v-fokus'),c=fcfg();if(!c){el.innerHTML=fSetup();r
   <div class="sub">${st} ${st===1?'Tag':'Tage'} in Folge im Ziel · Heute: max. ${hmS(g)}</div></div>
   <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" stroke="rgba(255,255,255,.2)"/><circle cx="60" cy="60" r="50" stroke="${yv!=null&&!ok?'#ffb199':'#fff'}" stroke-dasharray="314.2" stroke-dashoffset="${(314.2*(1-Math.min(1,(yv||0)/Math.max(1,yg)))).toFixed(1)}"/></svg><div class="c"><div><b>${yv!=null?Math.round(yv/Math.max(1,yg)*100)+'%':'–'}</b>vom Ziel</div></div></div></div></div>
  <h2>Bildschirmzeit gestern <small>${WDL[pd(y).getDay()]}</small></h2>
- <div class="card"><form id="fScForm"><label for="fScIn" style="margin-top:0">Wie viel warst du gestern am Handy? (Std:Min)</label><div class="row"><input id="fScIn" inputmode="numeric" placeholder="z. B. 3:15" value="${yv!=null?hm(yv,1):''}"><button class="btn" type="submit">OK</button></div></form>
+ <div class="card"><form id="fScForm"><label style="margin-top:0">Wie viel warst du gestern am Handy?</label><div class="row" style="gap:8px">${hmField('fSc',yv,1)}<button class="btn" type="submit">OK</button></div></form>
   <p class="mute" style="margin:8px 0 0">Einstellungen → Bildschirmzeit → „Alle Aktivitäten“ → Tag. Am besten jeden Morgen gleich als Erstes.</p></div>
  ${pen?(()=>{const px=PEX[c.pex||'push'],base=fPenBase(d),car=fCarry(d),ek=fEsc(y),mo=fMoney(d);return`<h2>Strafe <small>heute fällig</small></h2><div class="card fpen ${L.penDone?'done':''}"><div class="row"><div class="grow"><div class="num" style="font-size:38px">${pen}</div><div style="font-weight:700;font-size:18px">${px[0]}</div></div>${L.penDone?'<span class="tag up" style="margin:0;background:color-mix(in srgb,var(--mint) 14%,transparent);color:var(--mint)">Erledigt</span>':''}</div>
   <div class="mute" style="margin-top:8px;display:grid;gap:3px"><div>${hmS(fOver(y))} über dem Ziel → ${Math.ceil(fOver(y)/10)*num(c.rate)}</div>${ek&&c.esc!==false?`<div style="color:var(--co)">${ek+1}. Tag in Folge drüber → +${ek*25} %</div>`:''}${car?`<div style="color:var(--co)">+ ${car} offen von gestern (×1,5)</div>`:''}${mo?`<div>Strafkasse: ${chf(mo)}</div>`:''}</div>
@@ -1450,7 +1453,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.drop!=null||t.dataset.undrop!=null){const i=t.dataset.drop??t.dataset.undrop,d=dk(),L=tlog(d),dr={...(L.drop||{})};if(t.dataset.drop!=null)dr[i]=1;else delete dr[i];
   const W=workout(d),tot=sum(W.items.filter((x,j)=>!dr[j]&&!x.paused),x=>x.s),dn=sum(W.items.map((x,j)=>dr[j]||x.paused?0:Math.min(x.s,L.sets?.[j]||0)),v=>v);
   put({...L,drop:dr,done:tot>0&&dn>=tot});$('#exSheet').classList.remove('on');sheetOn=false;render();if(t.dataset.drop!=null)toast(`${exName(W.items[i].id)} heute weggelassen`);return}
- if(t.id==='ffab'){if(location.hash!=='#fokus')location.hash='fokus';setTimeout(()=>{const i=$('#fScIn');if(i){i.scrollIntoView({block:'center'});i.focus()}},120);return}
+ if(t.id==='ffab'){if(location.hash!=='#fokus')location.hash='fokus';setTimeout(()=>{const i=$('#fScH');if(i){i.scrollIntoView({block:'center'});i.focus()}},120);return}
  if(t.dataset.fstart!=null){fStart(+t.dataset.fstart);return}
  if(t.id==='fEnd'){fStop(false);return}
  if(t.id==='fPenDone'){const d=dk(),L=tlog(d),p=fPen(d),px=PEX[fcfg().pex||'push'],r={...(L.reps||{})};if(px[1])r[px[1]]=Math.max(0,(r[px[1]]||0)+(L.penDone?-p:p));saveLog({...L,reps:r,penDone:!L.penDone});if(!L.penDone){confetti();toast(`Strafe erledigt: ${p} ${px[0]}. +5 XP`)}return}
@@ -1479,12 +1482,12 @@ document.addEventListener('submit',e=>{
    const tk=Math.min(60,num($('#tsTaken').value));nc.packSince=addDays(d,-tk);
    put({id:'tt-'+uid(),k:'tt',d,push:pu,pull:pl});for(let i=1;i<=tk;i++){const L=tlog(addDays(d,-i));put({...L,crea:true})}}
   document.activeElement.blur();tEdit=false;put(nc);if(!ed){confetti();toast('Dein Trainingsplan steht! +20 XP')}else toast('Einstellungen gespeichert');if(location.hash!=='#training'&&!ed)location.hash='training';return}
- if(f.id==='fsForm'){e.preventDefault();const ed=fcfg(),hs=['fsW1','fsW2','fsW3'].map(id=>$('#'+id).value.trim()?parseHM($('#'+id).value):null),tg=parseHM($('#fsTarget').value);
-  if(!(hs[0]>0)){$('#fsW1').focus();toast('Trag mindestens den Durchschnitt der letzten Woche ein');return}
+ if(f.id==='fsForm'){e.preventDefault();const ed=fcfg(),hs=['fsW1','fsW2','fsW3'].map(id=>getHM(id)),tg=getHM('fsTarget');
+  if(!(hs[0]>0)){$('#fsW1H').focus();toast('Trag mindestens den Durchschnitt der letzten Woche ein');return}
   const an=fAnalyse(hs,tg||120,$('#fsStep').value.trim()?num($('#fsStep').value):null),now=an.start;
   const nc={...(ed||{id:'fcfg',start:dk()}),hist:hs,goal0:now,target:Math.min(now,tg||120),step:an.step,stepAuto:!$('#fsStep').value.trim(),rate:num($('#fsRate').value),pex:document.querySelector('input[name=fsPex]:checked')?.value||'push',esc:$('#fsEsc').checked,chf:num($('#fsChf').value)};
   if(!ed||ed.goal0!==nc.goal0||ed.step!==nc.step)nc.start=fWeekStart();document.activeElement.blur();put(nc);toast(ed?'Plan aktualisiert':'Dein Plan steht. Du schaffst das!');if(!ed)confetti();if(location.hash==='#fset'){vFset();scrollTo(0,0)}else location.hash='fset';return}
- if(f.id==='fScForm'){e.preventDefault();const m=parseHM($('#fScIn').value),y=addDays(dk(),-1),L=tlog(y);if(!(m>=0)||$('#fScIn').value.trim()===''){toast('Gib die Zeit ein, z. B. 3:15');return}document.activeElement.blur();saveLog({...L,screen:m});const g=fGoal(y);
+ if(f.id==='fScForm'){e.preventDefault();const m=getHM('fSc'),y=addDays(dk(),-1),L=tlog(y);if(m==null){$('#fScH').focus();toast('Gib Stunden und Minuten ein');return}document.activeElement.blur();saveLog({...L,screen:m});const g=fGoal(y);
   if(m<=g){confetti();toast(`Im Ziel! ${hmS(g-m)} unter dem Ziel. +15 XP`)}else toast(`${hmS(m-g)} drüber: ${fPen(dk())} Liegestütze Strafe`);return}
  if(f.id==='fAddForm'){e.preventDefault();const m=num($('#fAddIn').value);if(!(m>0))return;const L=tlog(dk());document.activeElement.blur();saveLog({...L,free:num(L.free)+m});toast(`+${hmS(m)} handyfrei`);return}
  if(f.id==='coForm'){e.preventDefault();const v=$('#coIn').value.trim();if(!v)return;document.activeElement.blur();coachApply(v);toast('Coach hat geantwortet');return}
