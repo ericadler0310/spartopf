@@ -1194,7 +1194,7 @@ function inactiveDays(d){const c=tcfg();let n=0,x=addDays(d,-1);for(let i=0;i<30
 function motiCard(d){const n=inactiveDays(d),L=tlog(d);if(n<2||isActive(L))return'';
  const M=n>=5?[`${n} Tage nichts. Schluss mit Ausreden.`,'Du weisst genau, warum du angefangen hast. Heute mindestens die Challenges, keine Diskussion.']:n>=3?[`${n} Tage ohne Training.`,'Von nichts kommt nichts. Beweg deinen Arsch, auch 15 Minuten zählen. Dein zukünftiges Ich dankt dir.']:['2 Tage Pause sind genug.','Heute ziehst du durch. Ein Satz ist besser als keiner, fang einfach an.'];
  return`<div class="card moti" style="margin-top:12px"><b>${M[0]}</b><div style="opacity:.85">${M[1]}</div><button class="btn" data-plan="yes" style="margin-top:12px;width:100%">Los, ich trainiere jetzt</button></div>`}
-function planBar(W,L){if(['rest','ball'].includes(W.ty))return'';const cur=L.skip?(L.plan==='chal'?'chal':'no'):(L.plan||(L.done?'yes':''));
+function planBar(W,L){const cur=L.skip?(L.plan==='chal'?'chal':'no'):(L.plan||(L.done?'yes':''));
  return`<div class="card pbar ${cur?'':'ask'}" style="margin-top:12px"><div class="pbl">Training heute</div><div class="pseg">${[['yes','Ja'],['chal','Nur Challenges'],['no','Nein']].map(([k,n])=>`<button data-plan="${k}" class="${cur===k?'on '+k:''}">${n}</button>`).join('')}</div></div>`}
 function askCard(d,W,L,done){const ball=W.ty==='ball',train=!['rest','ball'].includes(W.ty);let h='';
  if(ball&&L.ball==null)h+=`<div class="mute" style="font-weight:600;color:var(--ink)">Warst du heute im Fussball-Training?</div><div class="row" style="gap:8px;margin-top:10px"><button class="btn" data-ball="1">Ja, war dabei</button><button class="btn alt" data-ball="0">Nein</button></div>`;
