@@ -240,6 +240,9 @@ nav.tabs a.on svg{stroke:var(--a1)}
 .steps2{padding-left:20px;margin:6px 0 0}.steps2 li{margin:6px 0}
 #exBody h4{font:700 16px var(--hd);margin:18px 0 0}
 .tipbox{background:color-mix(in srgb,var(--gold) 18%,transparent);border-radius:14px;padding:12px 14px;margin-top:14px}
+.ghero .big{margin-top:2px}.gbar{height:8px;border-radius:8px;background:rgba(255,255,255,.22);margin:16px 0 10px;overflow:hidden}.gbar i{display:block;height:100%;border-radius:8px}.gsub{display:flex;justify-content:space-between;gap:10px;font-size:14px;opacity:.9;flex-wrap:wrap}
+.glist{padding:4px 16px}.grow2{display:block;width:100%;background:none;border:0;padding:13px 0;font:inherit;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}.grow2+.grow2{border-top:1px solid var(--line)}.grow2 .row{gap:10px}.grow2 .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.gn{font-weight:600}.gv{font-size:17px}.grow2 .bar{margin-top:9px;height:6px}.grow2 .bar i{background:var(--c)}.hlink{font:600 14px Inter,sans-serif;text-decoration:none;color:var(--a1);margin-left:auto}
+.gcard .gmain{display:block;width:100%;background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.gcard .bar{margin-top:12px}.gcard .bar i{background:var(--c)}.gi2{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);flex:none}.gi2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hhome{margin-left:-6px}.hhome svg{width:22px;height:22px}
 .hhero{background:radial-gradient(110% 90% at 100% 0,#7c5cff 0,transparent 55%),radial-gradient(90% 80% at 0 100%,#0f9f7a 0,transparent 60%),linear-gradient(135deg,#1a2fd6,#3b5bff);box-shadow:0 24px 50px -20px rgba(40,60,220,.6)}
 .hrings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.hring{position:relative;display:grid;justify-items:center;background:rgba(255,255,255,.1);border-radius:18px;padding:12px 4px 10px}.hring svg{width:58px;height:58px;transform:rotate(-90deg)}.hring circle{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1s}.hring b{position:absolute;top:31px;font-family:var(--hd);font-size:13px}.hring small{margin-top:6px;font-size:12px;opacity:.85}
@@ -527,24 +530,21 @@ function hero(){
  const c=cfg(),m=month(),g=game();
  $('#hDate').textContent=new Date().toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'long'});
  $('#hLevel').innerHTML=lvlPill();
+ if(view!=='uebersicht'&&view!=='plan'){$('#hero').innerHTML='';return}
  if(!c){$('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Willkommen bei Spartopf</div><div class="big num" style="font-size:clamp(34px,10vw,48px)">Dein Geld.<br>Klar im Blick.</div><p class="sub" style="max-width:30em">Lohn, Fixkosten und Töpfe einmal eintragen. Danach jede Ausgabe mit einem Tipp erfassen und zusehen, wie dein Sparbetrag wächst.</p><button class="btn" id="goPlan" style="background:#fff;color:#1a2fd6;margin-top:8px">Monatsplan erstellen</button></div></div>`;return}
  if(preStart()){const st=pd(c.start),dd=dayDiff(dk(),c.start),f=month(pk(c.start));
   $('#hero').innerHTML=`<div class="hero"><div style="position:relative"><div class="lab">Dein Plan startet am ${fmtD(st)}</div><div class="big num"><sup>noch</sup>${dd}<sup style="margin-left:6px">${dd===1?'Tag':'Tage'}</sup></div>
   <div class="sub">Ab dem ${fmtD(st)} rechnet Spartopf mit ${chf(num(c.salary))} Lohn. Bis dahin zählt noch nichts.</div>
   <div class="flow" role="img" aria-label="Aufteilung des Lohns"><i style="flex-grow:${Math.max(.01,f.fix)};background:rgba(255,255,255,.38)"></i><i style="flex-grow:${Math.max(.01,f.pots)};background:#fff"></i><i style="flex-grow:${Math.max(.01,f.auto)};background:#7ee0b5"></i><i style="flex-grow:${Math.max(.01,f.plannedSave)};background:var(--gold)"></i></div>
   <div class="legend"><span style="--c:rgba(255,255,255,.5)">Fix ${chf(f.fix)}</span><span style="--c:#fff">Töpfe ${chf(f.pots)}</span><span style="--c:#7ee0b5">Sparen/Invest ${chf(f.auto)}</span><span style="--c:var(--gold)">Rest ${chf(f.plannedSave)}</span></div></div></div>`;return}
- const td=m.today-m.todaySpent,used=m.pots?m.spent/m.pots:0,R=50,C=2*Math.PI*R,free=Math.max(0,m.restPots);
- $('#hero').innerHTML=`<div class="hero">
-  <div class="hgrid">
-   <div><div class="lab">${td<0?'Heute über dem Tagesbudget':'Heute noch drin'}</div>
-    <div class="big num"><sup>CHF</sup>${cnt('today',Math.abs(td))}</div>
-    <div class="sub">${m.restPots<0?'Töpfe um '+chf(-m.restPots)+' überzogen':chf(free)+' frei'} · noch ${m.left} ${m.left===1?'Tag':'Tage'}</div></div>
-   <div class="donut"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" stroke="rgba(255,255,255,.18)"/><circle cx="60" cy="60" r="${R}" stroke="${used>1?'#ff8a6b':'#fff'}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(1,used))).toFixed(1)}" style="transition:stroke-dashoffset 1s"/></svg><div class="c"><div><b>${Math.round(used*100)}%</b>vom Budget</div></div></div>
-  </div>
-  <div class="flow" role="img" aria-label="Aufteilung des Lohns">
-   <i style="flex-grow:${Math.max(.01,m.fix)};background:rgba(255,255,255,.38)"></i><i style="flex-grow:${Math.max(.01,Math.min(m.spent,m.pots))};background:#ff8a6b"></i><i style="flex-grow:${Math.max(.01,free)};background:#fff"></i><i style="flex-grow:${Math.max(.01,m.plannedSave)};background:var(--gold)"></i></div>
-  <div class="legend"><span style="--c:rgba(255,255,255,.5)">Fix ${chf(m.fix)}</span><span style="--c:#ff8a6b">Ausgegeben ${chf(m.spent)}</span><span style="--c:#fff">Frei ${chf(free)}</span><span style="--c:var(--gold)">Sparen ${chf(m.plannedSave)}</span></div>
- </div>`
+ if(view!=='uebersicht'){$('#hero').innerHTML='';return}
+ const td=m.today-m.todaySpent,used=m.pots?m.spent/m.pots:0,over=m.restPots<0;
+ $('#hero').innerHTML=`<div class="hero ghero"><div style="position:relative">
+  <div class="lab">${over?'Überzogen':'Noch frei bis Zahltag'}</div>
+  <div class="big num"><sup>CHF</sup>${cnt('free',Math.abs(m.restPots))}</div>
+  <div class="gbar"><i style="width:${Math.min(100,used*100)}%;background:${used>1?'#ff8a6b':'#fff'}"></i></div>
+  <div class="gsub"><span>Heute noch <b>${chf(Math.max(0,td))}</b></span><span>${m.left} ${m.left===1?'Tag':'Tage'} bis Zahltag</span></div>
+ </div></div>`
 }
 
 function moveStart(st){const c=cfg(),w=wealth();
@@ -565,38 +565,12 @@ function vOverview(){
   ${c.pots.map(p=>`<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="grow" style="font-weight:600">${esc(p.n)}</div><div class="num">${chf(num(p.a))}</div></div>`).join('')}
   <div class="row" style="padding-top:12px"><div class="grow mute">Pro Tag im Schnitt</div><div class="num">${chf2(sum(c.pots,p=>num(p.a))/pDays(k))}</div></div></div>
   <button class="btn alt wide" id="startNow">Doch jetzt schon starten</button>`;return}
- const m=month(),g=game(),gs=goals();
- const year=m.projSave*12,diff=m.projSave-m.plannedSave,pace=m.pots*m.day/m.days,ahead=m.spent>pace;
- el.innerHTML=`
- ${reviewCard()}<h2>Budgetmonat <small>${pLabel(curP())}</small></h2>
- <div class="card">
-  <div class="row"><div class="grow"><div class="mute">${m.inc.some(e=>e.pot)?'Ausgegeben (nach Rückzahlungen)':'Ausgegeben bis heute'}</div><div class="num" style="font-size:28px;margin-top:4px">CHF ${cnt('spent',m.spent)}</div></div>
-  <span class="tag" style="margin:0;background:${ahead?'color-mix(in srgb,var(--co) 14%,transparent)':'color-mix(in srgb,var(--mint) 14%,transparent)'};color:${ahead?'var(--co)':'var(--mint)'}">${ahead?'Schneller als geplant':'Im Plan'}</span></div>
-  <svg class="chart" id="sc" role="img" aria-label="Kumulierte Ausgaben im Monat gegen das Budget"></svg>
-  <div class="kpis"><div><div class="mute">Ø Tag</div><div class="num">${chf(m.day?m.spent/m.day:0)}</div></div><div><div class="mute">Budget/Tag</div><div class="num">${chf(m.pots/m.days)}</div></div><div><div class="mute">Übrig</div><div class="num" style="${m.restPots<0?'color:var(--red)':''}">${chf(m.restPots)}</div></div></div>
- </div>
- <div class="card prog">
-  <div class="mute" style="position:relative;z-index:1">Wenn du so weiterlebst, sparst du diesen Monat</div>
-  <div class="num xl" style="position:relative;z-index:1">CHF ${cnt('proj',m.projSave)}</div>
-  <div class="split"><div><div class="mute">Aufs Jahr</div><div class="num">${chf(year)}</div></div><div><div class="mute">Geplant war</div><div class="num">${chf(m.plannedSave)}</div></div></div>
-  <span class="tag ${m.day<5?'nt':diff>=0?'up':'dn'}">${m.day<5?'Prognose ab dem 5. Tag aus deinem echten Tempo':diff>=0?'▲ '+chf(diff)+' über deinem Plan':'▼ '+chf(-diff)+' unter deinem Plan'}</span>
- </div>
- <h2>Deine Töpfe <small>Tippen zum Erfassen</small></h2>
- <div class="pots">${c.pots.map((p,i)=>{const s=m.per[p.id]||0,a=num(p.a),r=a-s,col=COL[i%COL.length];return`<button class="pot ${r<0?'over':''}" data-add="${esc(p.id)}" style="--c:${col}" aria-label="Ausgabe für ${esc(p.n)} erfassen">${ring(a?s/a:0,r<0?'var(--red)':col)}<span class="plus">${svg('<path d="M12 6v12M6 12h12"/>','si')}</span><div class="nm">${esc(p.n)}</div><div class="num">${chf(r)}</div><div class="mute">übrig von ${chf(a)}</div></button>`}).join('')}</div>
- <h2>Level und Streaks</h2>
- <div class="card game">
-  <div class="xp"><div class="lvl">${g.lvl}</div><div class="grow"><h3>${g.title}</h3><div class="mute">${300-g.inLvl} XP bis Level ${g.lvl+1}</div><div class="bar" style="--c:#ff9f1c"><i style="width:${(g.inLvl/3).toFixed(1)}%"></i></div></div></div>
-  <div class="streak"><div><div class="mute">Tage im Budget</div><div class="num"><span class="flame">●</span> ${g.st.cur}</div></div><div><div class="mute">Rekord</div><div class="num">${g.st.best}</div></div></div>
-  <div class="badges">${g.B.map((b,i)=>`<div class="badge ${b[2]?'':'off'}">${medal(b[1],i)}${b[0]}</div>`).join('')}</div>
- </div>
- <h2>Sparpotenzial</h2>
- <div class="card sim">
-  <div class="mute">Wie viel weniger pro Monat könntest du in einem Topf ausgeben?</div>
-  ${c.pots.map(p=>{const v=sim[p.id]||0,a=Math.round(num(p.a));return`<div class="row"><span class="grow">${esc(p.n)}</span><span class="val" id="sv-${esc(p.id)}">−${chf(v)}</span></div><input type="range" min="0" max="${a}" step="5" value="${v}" style="--v:${a?v/a*100:0}%" data-sim="${esc(p.id)}" aria-label="Weniger für ${esc(p.n)}">`}).join('')}
-  <div class="res" id="simRes"></div>
- </div>
- ${gs.length?`<h2>Sparziele <a class="ghost" href="#ziele" style="font:600 14px Inter,sans-serif;min-height:44px;display:inline-flex;align-items:center;text-decoration:none">Alle ansehen</a></h2>${gs.slice(0,2).map(goalCard).join('')}`:`<div class="card row" style="margin-top:24px"><div class="grow"><h3>Noch kein Sparziel</h3><div class="mute">Ferien, Auto, Notgroschen: setz dir ein Ziel.</div></div><a class="btn" href="#ziele" style="display:grid;place-items:center;text-decoration:none">Ziel setzen</a></div>`}`;
- simRes();drawChart()
+ const m=month(),gs=goals().filter(g=>g.saved<g.target),rec=[...m.ex].sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0)).slice(0,5);
+ el.innerHTML=`${reviewCard()}
+ <h2>Töpfe</h2><div class="card glist">${c.pots.map((p,i)=>{const sp=m.per[p.id]||0,a=num(p.a),r=a-sp,col=COL[i%COL.length];return`<button class="grow2" data-add="${esc(p.id)}" style="--c:${col}"><div class="row"><span class="dot"></span><span class="grow gn">${esc(p.n)}</span><span class="num gv" style="${r<0?'color:var(--red)':''}">${chf(r)}</span></div><div class="bar"><i style="width:${Math.min(100,a?sp/a*100:0)}%;${r<0?'background:var(--red)':''}"></i></div></button>`}).join('')}</div>
+ <h2>Letzte Ausgaben ${rec.length?'<a class="ghost hlink" href="#ausgaben">Alle</a>':''}</h2>
+ ${rec.length?`<div class="list">${rec.map(e=>expRow(e,c,1)).join('')}</div>`:`<div class="card mute" style="text-align:center">Noch keine Ausgaben. Tipp auf Plus.</div>`}
+ ${gs.length?`<h2>Sparziele <a class="ghost hlink" href="#ziele">Alle</a></h2><div class="card glist">${gs.slice(0,3).map(g=>{const p=g.target?g.saved/g.target:0;return`<a class="grow2" href="#ziele" style="--c:${g.col||COL[0]}"><div class="row"><span class="dot"></span><span class="grow gn">${esc(g.n)}</span><span class="mute">${chf(g.saved)} / ${chf(g.target)}</span></div><div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div></a>`}).join('')}</div>`:''}`
 }
 function drawChart(){
  const s=$('#sc');if(!s||!s.isConnected)return;chartRO.observe(s);
@@ -627,24 +601,24 @@ function simRes(){
  el.innerHTML=t?`<div>Das bringt dir</div><div class="num">+ ${chf(y)} im Jahr</div><div>Neue Sparrate: ${chf(month().plannedSave+t)} pro Monat</div>${extra}`:`<div>Schieb einen Regler. Schon 30 CHF weniger im Ausgang pro Monat sind 360 CHF im Jahr.</div>`
 }
 function goalCard(g){
- const p=g.target?g.saved/g.target:0,s=goalStreak(g),done=g.saved>=g.target,col=g.col||COL[0];
- return`<div class="card goal" style="--c:${col}"><div class="row"><div class="gring">${ring(p,col,'ring',31,68)}<div class="gi">${svg(GI[g.icon]||GI.polster)}</div></div><div class="grow"><h3>${esc(g.n)}</h3><div class="mute">${chf(g.saved)} von ${chf(g.target)}</div><div class="mute" style="color:var(--ink);font-weight:500">${goalEta(g)}</div></div><div class="num" style="font-size:24px">${Math.round(Math.min(1,p)*100)}%</div></div>
- <div class="mute" style="margin-top:12px">${s?`<span class="flame">●</span> ${s} ${s===1?'Monat':'Monate'} in Folge gespart`:'Diesen Monat noch nichts eingezahlt'}${!g.due&&g.rate>0?' · '+chf(g.rate)+'/Monat':''}</div><div class="row" style="margin-top:10px"><button class="btn alt grow" data-gedit="${esc(g.id)}" style="padding:0 16px">Bearbeiten</button>${done?'<b style="color:var(--mint)">Geschafft!</b>':`<button class="btn grow" data-dep="${esc(g.id)}">Einzahlen</button>`}</div></div>`
+ const p=g.target?g.saved/g.target:0,done=g.saved>=g.target,col=g.col||COL[0];
+ return`<div class="card goal gcard" style="--c:${col}"><button class="gmain" data-gedit="${esc(g.id)}"><div class="row"><div class="gi2">${svg(GI[g.icon]||GI.polster)}</div><div class="grow"><div class="gn">${esc(g.n)}</div><div class="mute">${chf(g.saved)} von ${chf(g.target)}</div></div><div class="num" style="font-size:20px">${Math.round(Math.min(1,p)*100)}%</div></div><div class="bar"><i style="width:${Math.min(100,p*100)}%"></i></div></button>
+ ${done?'<div style="color:var(--mint);font-weight:700;margin-top:10px">Geschafft!</div>':`<button class="btn wide" data-dep="${esc(g.id)}" style="margin-top:12px">Einzahlen</button>`}</div>`
 }
 
+function expRow(e,c,dt){const p=potOf(c,e.pot),i=c?c.pots.indexOf(p):-1,ds=dt?pd(e.d).toLocaleDateString('de-CH',{weekday:'short',day:'numeric',month:'numeric'}):'';
+ if(e.k==='in'){const k=icatOf(e.c);return`<div class="it ed" data-edexp="${esc(e.id)}"><span class="av" style="--c:${k?k[2]:'#12b76a'}">+</span><div class="grow"><div style="font-weight:500">${esc(e.n||k?.[1]||'Einnahme')}</div><div class="mute">${esc([ds,p?p.n:'Sparen'].filter(Boolean).join(' · '))}</div></div><span class="amt" style="color:var(--mint)">+ ${chf2(e.a)}</span></div>`}
+ const k=catOf(e.c),col=k?k[3]:COL[(i<0?7:i)%COL.length];
+ return`<div class="it ed" data-edexp="${esc(e.id)}"><span class="av" style="--c:${col}">${esc((e.n||(k?k[1]:p?.n)||'?').slice(0,1).toUpperCase())}</span><div class="grow"><div style="font-weight:500">${esc(e.n||(k?k[1]:p?.n)||'Ausgabe')}</div><div class="mute">${esc([ds,p?.n||'Ohne Topf'].filter(Boolean).join(' · '))}</div></div><span class="amt">− ${chf2(e.a)}</span></div>`}
 function vExpenses(){
  expMonth=expMonth||curP();const c=cfg(),m=month(expMonth),el=$('#v-ausgaben');
  const by={};[...m.ex,...m.inc].forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
  const days=Object.keys(by).sort().reverse();
  el.innerHTML=`
  <div class="mon"><button class="icon" id="mPrev" aria-label="Vorheriger Monat">${svg('<path d="M15 6l-6 6 6 6"/>')}</button><div class="num" style="text-align:center">${pLabel(expMonth)}</div><button class="icon" id="mNext" aria-label="Nächster Monat" ${expMonth>=curP()?'disabled style="opacity:.3"':''}>${svg('<path d="M9 6l6 6-6 6"/>')}</button></div>
- <div class="card"><div class="row"><div class="grow"><div class="mute">Ausgegeben</div><div class="num" style="font-size:32px;margin-top:4px">${chf2(m.gross)}</div>${m.inc.length?`<div class="mute" style="color:var(--mint)">+ ${chf2(sum(m.inc,e=>e.a))} Einnahmen</div>`:''}</div><div style="text-align:right"><div class="mute">Budget</div><div class="num" style="font-size:20px;margin-top:4px">${chf(m.pots)}</div></div></div>
- ${(c?.pots||[]).map((p,i)=>{const s=m.per[p.id]||0,a=num(p.a);return`<div style="margin-top:16px;--c:${COL[i%COL.length]}"><div class="row"><span class="dot"></span><span class="grow">${esc(p.n)}</span><span class="amt" style="${s>a?'color:var(--red)':''}">${chf(s)} <span class="mute">/ ${chf(a)}</span></span></div><div class="bar"><i style="width:${Math.min(100,a?s/a*100:0)}%"></i></div></div>`}).join('')}</div>
- ${catCard(m,month(addM(expMonth,-1)))}${expMonth===curP()?aboCard():''}${days.length?'<h2>Alle Einträge <small>Antippen zum Bearbeiten</small></h2>':''}
- ${days.length?days.map(d=>`<div class="day">${pd(d).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</div><div class="list">${by[d].sort((a,b)=>(b.t||0)-(a.t||0)).map(e=>{const p=potOf(c,e.pot),i=c?c.pots.indexOf(p):-1;
-  if(e.k==='in'){const k=icatOf(e.c);return`<div class="it ed" data-edexp="${esc(e.id)}"><span class="av" style="--c:${k?k[2]:'#12b76a'}">+</span><div class="grow"><div style="font-weight:500">${esc(e.n||k?.[1]||'Einnahme')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?'zurück in '+p.n:'zum Sparen'].filter(Boolean).join(' · '))}</div></div><span class="amt" style="color:var(--mint)">+ ${chf2(e.a)}</span></div>`}
-  return`<div class="it ed" data-edexp="${esc(e.id)}" style="--c:${COL[(i<0?7:i)%COL.length]}">${(()=>{const k=catOf(e.c);return`<span class="av" style="--c:${k?k[3]:COL[(i<0?7:i)%COL.length]}">${esc((k?k[1]:p?.n||'?').slice(0,1))}</span><div class="grow"><div style="font-weight:500">${esc(e.n||(k?k[1]:p?.n)||'Ausgabe')}</div><div class="mute">${esc([e.n&&k?k[1]:'',p?.n||'Ohne Topf'].filter(Boolean).join(' · '))}</div></div>`})()}<span class="amt">− ${chf2(e.a)}</span></div>`}).join('')}</div>`).join('')
- :`<div class="card empty"><h3>Noch nichts erfasst in diesem Monat</h3><p class="mute">Tippe auf den orangen Plus-Knopf, um die erste zu erfassen.</p></div>`}`
+ <div class="card row"><div class="grow"><div class="mute">Ausgegeben</div><div class="num" style="font-size:28px">${chf2(m.gross)}</div></div><div style="text-align:right"><div class="mute">Budget</div><div class="num" style="font-size:20px">${chf(m.pots)}</div></div></div>
+ ${days.length?days.map(d=>`<div class="day">${pd(d).toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'})}</div><div class="list">${by[d].sort((a,b)=>(b.t||0)-(a.t||0)).map(e=>expRow(e,c)).join('')}</div>`).join('')
+ :`<div class="card mute" style="text-align:center">Noch nichts erfasst.</div>`}`
 }
 
 function catCard(m,prev){
@@ -693,8 +667,7 @@ function vGoals(){
  const el=$('#v-ziele'),gs=goals(),open=gs.filter(x=>x.saved<x.target);
  const tot=sum(gs,x=>Math.min(x.saved,x.target)),tt=sum(gs,x=>x.target),need=sum(open,gRate),ps=cfg()?month().plannedSave:null;
  el.innerHTML=`<h2>Sparziele ${gs.length?`<small>${chf(tot)} von ${chf(tt)}</small>`:''}</h2>
- ${open.length&&ps!==null?`<div class="card prog"><div class="mute" style="position:relative;z-index:1">Deine Ziele brauchen zusammen</div><div class="num xl" style="position:relative;z-index:1">${chf(need)} <span style="font-size:18px">pro Monat</span></div><span class="tag ${need<=ps?'up':'dn'}">${need<=ps?'Passt: geplant sparst du '+chf(ps)+' pro Monat':'Dir fehlen '+chf(need-ps)+' pro Monat'}</span></div>`:''}
- ${gs.length?gs.map(goalCard).join(''):`<div class="card empty"><h3>Noch keine Ziele</h3><p class="mute">Was willst du dir als Nächstes leisten? Sag einfach, bis wann, und Spartopf rechnet aus, wie viel du pro Monat brauchst.</p></div>`}
+ ${gs.length?gs.map(goalCard).join(''):`<div class="card mute" style="text-align:center">Noch keine Ziele.</div>`}
  <button class="btn wide" id="gNew">+ Neues Sparziel</button>`
 }
 function goalForm(){
@@ -736,26 +709,19 @@ function gCalc(){
  box.innerHTML=head+fit
 }
 
+let wOpen=false;
 function vWealth(){
- const w=wealth(),el=$('#v-vermoegen'),m=month(),inGoals=sum(goals(),g=>Math.min(g.saved,g.target)),tot=w.saved+w.inv;
+ const w=wealth(),el=$('#v-vermoegen'),inGoals=sum(goals(),g=>Math.min(g.saved,g.target)),tot=w.saved+w.inv;
  const ks=Object.keys(w.hist||{}).sort().slice(-12);const mx=Math.max(1,...ks.map(k=>w.hist[k]));
  el.innerHTML=`<h2>Vermögen</h2>
- <div class="card wcard"><div class="mute">Gesamtvermögen</div><div class="num" style="font-size:44px;margin:6px 0 4px">CHF ${cnt('wealth',tot)}</div>
- ${m.plannedSave>0?`<div class="mute">In 12 Monaten: ${chf(tot+m.plannedSave*12)} bei deiner Sparrate</div>`:''}
- <div class="flow" style="margin:16px 0 10px"><i style="flex-grow:${Math.max(.01,w.saved)};background:#fff"></i><i style="flex-grow:${Math.max(.01,w.inv)};background:var(--gold)"></i></div>
- <div class="split" style="margin-top:6px"><div><div class="mute">Gespart</div><div class="num">${chf(w.saved)}</div></div><div><div class="mute">Investiert</div><div class="num" style="color:var(--gold)">${chf(w.inv)}</div></div></div>
- ${(()=>{const c=cfg();if(!c)return'';const s=sum(c.fix.filter(f=>ftype(f)==='s'),f=>num(f.a)),iv=sum(c.fix.filter(f=>ftype(f)==='i'),f=>num(f.a));return s||iv?`<div class="tag up" style="margin-top:14px">Automatisch jeden Monat: +${chf(s)} Sparkonto · +${chf(iv)} investiert</div>`:''})()}
- </div>
- ${goals().length?`<div class="card"><h3>Sparkonto und Ziele</h3><p class="mute" style="margin:4px 0 0">Dein Sparkonto ist in deine Ziele aufgeteilt.</p>
-  ${goals().map(g=>`<div class="cat" style="--c:${g.col||COL[0]}"><div style="font-weight:500">${esc(g.n)}</div><div class="amt">${chf(Math.min(g.saved,g.target))}</div><div class="bar"><i style="width:${w.saved>0?Math.min(100,Math.min(g.saved,g.target)/w.saved*100):0}%"></i></div></div>`).join('')}
-  <div class="cat" style="--c:var(--mint)"><div style="font-weight:500">Frei verfügbar</div><div class="amt">${chf(Math.max(0,w.saved-inGoals))}</div><div class="bar"><i style="width:${w.saved>0?Math.max(0,w.saved-inGoals)/w.saved*100:0}%"></i></div></div>
-  ${inGoals>w.saved?`<div class="tag dn" style="background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)">Deine Ziele (${chf(inGoals)}) sind höher als dein Sparkonto (${chf(w.saved)}). Aktualisiere den Kontostand.</div>`:''}
- </div>`:''}
- ${ks.length>1?`<div class="card"><h3>Verlauf</h3><div class="hist">${ks.map(k=>`<div><i style="height:${w.hist[k]/mx*100}%"></i>${MON[pd(k).getMonth()].slice(0,3)}</div>`).join('')}</div></div>`:`<div class="card"><h3>Verlauf</h3><p class="mute" style="margin:6px 0 0">Ab nächstem Monat siehst du hier, wie dein Vermögen wächst. Aktualisiere den Stand einfach einmal pro Monat.</p></div>`}
- <div class="card"><h3>Stand aktualisieren</h3><p class="mute" style="margin:4px 0 0">Was liegt jetzt auf dem Sparkonto, und was steckt in Investitionen (ETF, Aktien, 3a)?</p>
- <form id="wForm"><label for="wSaved">Gespart (Konto) CHF</label><input id="wSaved" inputmode="decimal" value="${w.saved||''}" placeholder="0">
+ <div class="card wcard"><div class="mute">Total</div><div class="num" style="font-size:42px;margin:6px 0 4px">CHF ${cnt('wealth',tot)}</div>
+ <div class="flow" style="margin:14px 0 10px"><i style="flex-grow:${Math.max(.01,w.saved)};background:#fff"></i><i style="flex-grow:${Math.max(.01,w.inv)};background:var(--gold)"></i></div>
+ <div class="split" style="margin-top:6px"><div><div class="mute">Sparkonto</div><div class="num">${chf(w.saved)}</div></div><div><div class="mute">Investiert</div><div class="num" style="color:var(--gold)">${chf(w.inv)}</div></div></div></div>
+ ${goals().length?`<div class="card glist">${goals().map(g=>`<div class="grow2" style="--c:${g.col||COL[0]}"><div class="row"><span class="dot"></span><span class="grow gn">${esc(g.n)}</span><span class="num gv">${chf(Math.min(g.saved,g.target))}</span></div></div>`).join('')}<div class="grow2" style="--c:var(--mint)"><div class="row"><span class="dot"></span><span class="grow gn">Frei</span><span class="num gv">${chf(Math.max(0,w.saved-inGoals))}</span></div></div></div>`:''}
+ ${ks.length>1?`<div class="card"><div class="hist">${ks.map(k=>`<div><i style="height:${w.hist[k]/mx*100}%"></i>${MON[pd(k).getMonth()].slice(0,3)}</div>`).join('')}</div></div>`:''}
+ ${wOpen?`<div class="card"><form id="wForm"><label for="wSaved" style="margin-top:0">Sparkonto CHF</label><input id="wSaved" inputmode="decimal" value="${w.saved||''}" placeholder="0">
  <label for="wInv">Investiert CHF</label><input id="wInv" inputmode="decimal" value="${w.inv||''}" placeholder="0">
- <button class="btn wide" type="submit">Speichern</button></form></div>`
+ <button class="btn wide" type="submit">Speichern</button></form></div>`:`<button class="btn alt wide" id="wOpen">Kontostand ändern</button>`}`
 }
 
 function vPlan(){
@@ -884,6 +850,7 @@ document.addEventListener('click',e=>{
  if(t.id==='toPlan'&&TV.includes(view)){if(tcfg()){tEdit=true;if(view==='tplan')vTplan();else location.hash='tplan'}return}
  if(t.id==='toPlan'||t.id==='goPlan'){location.hash='plan';return}
  if(t.dataset.add){openSheet(t.dataset.add);return}
+ if(t.id==='wOpen'){wOpen=true;vWealth();return}
  if(t.dataset.del){const old=del(t.dataset.del);if(old)toast('Ausgabe gelöscht',()=>put(old));return}
  if(t.id==='mPrev'){expMonth=addM(expMonth,-1);vExpenses();return}
  if(t.id==='mNext'){if(expMonth<curP()){expMonth=addM(expMonth,1);vExpenses()}return}
@@ -934,7 +901,7 @@ document.addEventListener('submit',e=>{
   const g=editGoal?{...editGoal}:{id:'g-'+uid(),k:'g',deps:[],c:Date.now(),col:COL[goals().length%COL.length]};
   Object.assign(g,{n,target,saved:num($('#gSaved').value),due,rate:due?Math.ceil(Math.max(0,target-num($('#gSaved').value))/monsLeft(due)):num($('#gRate').value),icon:document.querySelector('input[name=gIcon]:checked')?.value||'ferien'});
   const isNew=!editGoal;document.activeElement.blur();closeSheet();put(g);toast(isNew?`Ziel „${n}“ angelegt`:'Ziel gespeichert');if(g.saved>=g.target&&isNew)confetti()}
- if(e.target.id==='wForm'){e.preventDefault();
+ if(e.target.id==='wForm'){e.preventDefault();wOpen=false;
   const w={...wealth(),id:'wealth',saved:num($('#wSaved').value),inv:num($('#wInv').value)};w.hist={...(w.hist||{}),[mk()]:w.saved+w.inv};document.activeElement.blur();put(w);vWealth();toast('Vermögen gespeichert')}
 });
 
